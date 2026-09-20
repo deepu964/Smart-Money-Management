@@ -1,0 +1,554 @@
+/* ==========================================================================
+   Smart Money Manager — Auth (Login & Sign Up) Responsive Styles
+   Fresh, Modern Fintech Palette (Mobile, Tablet, Desktop)
+   ========================================================================== */
+
+.auth-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-canvas-bg);
+  position: relative;
+}
+
+/* Auth Top Navigation */
+.auth-topbar {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-card-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.auth-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+}
+
+.auth-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: #f1f5f9;
+  color: var(--color-text-secondary);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.auth-back-btn:hover {
+  background: #e2e8f0;
+  color: var(--color-text-primary);
+}
+
+/* Auth Main Layout Container */
+.auth-main-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px 48px;
+}
+
+.auth-card-container {
+  width: 100%;
+  max-width: 460px;
+  background-color: #ffffff;
+  border-radius: 24px;
+  border: 1px solid var(--color-card-border);
+  box-shadow: var(--shadow-card);
+  padding: 28px 24px;
+  transition: box-shadow 0.2s ease;
+}
+
+.auth-card-container:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Stepper Pill in Sign Up */
+.signup-stepper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.stepper-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #2563eb;
+}
+
+.stepper-number-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: #2563eb;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.stepper-segments {
+  display: flex;
+  gap: 6px;
+}
+
+.step-seg {
+  width: 28px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: #e2e8f0;
+  transition: background-color 0.2s ease;
+}
+
+.step-seg.active {
+  background-color: #2563eb;
+}
+
+/* Top Active Cycle Banner in Login */
+.login-cycle-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 22px;
+}
+
+.cycle-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cycle-icon-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+}
+
+.cycle-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+
+.cycle-sub {
+  font-size: 11.5px;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+/* Headings */
+.auth-header-group {
+  margin-bottom: 22px;
+}
+
+.auth-heading {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  margin-bottom: 6px;
+}
+
+.auth-subheading {
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--color-text-secondary);
+}
+
+/* Form Groups & Inputs */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.form-sublabel {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.form-link-action {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2563eb;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.form-link-action:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.input-icon-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-left-icon {
+  position: absolute;
+  left: 14px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.auth-input {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  background-color: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  padding: 0 42px 0 42px;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  transition: all 0.15s ease;
+}
+
+.auth-input:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.auth-input.has-error {
+  border-color: #ef4444;
+  background-color: #fef2f2;
+}
+
+.input-right-btn {
+  position: absolute;
+  right: 12px;
+  color: #94a3b8;
+  padding: 4px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.input-right-btn:hover {
+  color: var(--color-text-primary);
+}
+
+.form-helper-text {
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.form-error-msg {
+  font-size: 11.5px;
+  color: #dc2626;
+  font-weight: 600;
+}
+
+/* Password Strength Indicator (Sign Up) */
+.password-strength-bar {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.strength-segment {
+  flex: 1;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: #e2e8f0;
+  transition: background-color 0.2s ease;
+}
+
+.strength-segment.active.level-1 { background-color: #ef4444; }
+.strength-segment.active.level-2 { background-color: #f59e0b; }
+.strength-segment.active.level-3 { background-color: #3b82f6; }
+.strength-segment.active.level-4 { background-color: #10b981; }
+
+/* Quick Prototype Demo Card */
+.demo-access-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #eff6ff;
+  border: 1px dashed #93c5fd;
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+
+.demo-access-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.demo-access-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.demo-access-text {
+  font-size: 11.5px;
+  color: #1e3a8a;
+  line-height: 1.3;
+}
+
+.demo-access-text strong {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: #2563eb;
+}
+
+.btn-autofill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #2563eb;
+  background: #ffffff;
+  border: 1px solid #bfdbfe;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  transition: all 0.15s ease;
+}
+
+.btn-autofill:hover {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+/* Feature Callout in Sign Up */
+.budget-architecture-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.arch-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.15);
+}
+
+.arch-text-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.arch-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.arch-desc {
+  font-size: 11.5px;
+  color: #3b82f6;
+}
+
+/* Checkbox */
+.terms-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.terms-checkbox-label input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: #2563eb;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* Submit Button */
+.btn-auth-submit {
+  width: 100%;
+  height: 52px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: 15.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: var(--shadow-cta);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  margin-top: 6px;
+}
+
+.btn-auth-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+}
+
+.btn-auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Divider & Social Auth */
+.auth-divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 18px 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.auth-divider span {
+  padding: 0 12px;
+}
+
+.social-auth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.btn-social-auth {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  transition: all 0.15s ease;
+}
+
+.btn-social-auth:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+/* Trust Badges & Switcher Footer */
+.auth-trust-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-top: 20px;
+}
+
+.trust-item-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.auth-switch-footer {
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.auth-switch-link {
+  font-weight: 700;
+  color: #2563eb;
+  cursor: pointer;
+  margin-left: 4px;
+  transition: color 0.15s ease;
+}
+
+.auth-switch-link:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+/* Responsive Desktop Tweaks */
+@media (min-width: 768px) {
+  .auth-card-container {
+    padding: 36px 32px;
+  }
+
+  .auth-heading {
+    font-size: 28px;
+  }
+}

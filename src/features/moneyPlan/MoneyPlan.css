@@ -1,0 +1,770 @@
+/* ==========================================================================
+   Smart Money Manager — Plan Engine Styles (Screens 7, 8, 9, 10)
+   Full-Size Responsive 2-Column Architecture & Modern Fintech Palette
+   ========================================================================== */
+
+.plan-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-canvas-bg);
+  position: relative;
+}
+
+/* Plan Top Navigation */
+.plan-topbar {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-card-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.plan-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 20px;
+}
+
+.plan-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.plan-screen-title-group {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.plan-screen-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.plan-screen-sub {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #2563eb;
+}
+
+/* Main Container */
+.plan-main-container {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 20px 56px;
+  width: 100%;
+}
+
+.plan-card-container {
+  width: 100%;
+  max-width: 1100px;
+  background-color: #ffffff;
+  border-radius: 26px;
+  border: 1px solid var(--color-card-border);
+  box-shadow: var(--shadow-card);
+  padding: 34px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  transition: box-shadow 0.2s ease;
+}
+
+.plan-card-container:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Responsive 2-Column Split Layout */
+.plan-split-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+@media (min-width: 992px) {
+  .plan-split-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+}
+
+.plan-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.plan-input-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Headings */
+.plan-heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.plan-heading {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+
+.plan-subheading {
+  font-size: 14.5px;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+}
+
+/* ==========================================================================
+   Screen 7: Plan Generation Animation Styles
+   ========================================================================== */
+.generating-donut-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0 16px;
+}
+
+.donut-outer-ring {
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(#2563eb var(--progress-angle, 0deg), #eff6ff 0deg);
+  box-shadow: 0 8px 30px rgba(37, 99, 235, 0.2);
+  transition: background 0.1s linear;
+}
+
+.donut-inner-circle {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.donut-glyph {
+  font-size: 34px;
+  font-weight: 800;
+  color: #2563eb;
+  line-height: 1;
+}
+
+.donut-pct-text {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.generating-chips-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.gen-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1d4ed8;
+}
+
+/* Audit Checklist Card */
+.audit-checklist-card {
+  background: #ffffff;
+  border: 1px solid var(--color-card-border);
+  border-radius: 20px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.audit-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.audit-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #2563eb;
+}
+
+.audit-status-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.audit-item-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  transition: all 0.2s ease;
+}
+
+.audit-item-row.completed {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.audit-check-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.audit-item-row.completed .audit-check-circle {
+  background: #10b981;
+}
+
+.audit-item-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.audit-item-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.audit-item-sub {
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   Screen 8: Suggested Money Plan Styles
+   ========================================================================== */
+.monthly-allocation-banner {
+  background: #ffffff;
+  border: 1px solid var(--color-card-border);
+  border-radius: 20px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.allocation-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.alloc-banner-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #2563eb;
+  margin-bottom: 4px;
+}
+
+.alloc-banner-big-amount {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+}
+
+.assigned-badge {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #059669;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Legend items under segmented bar */
+.segmented-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-top: 4px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Plan Bucket Cards */
+.plan-bucket-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 16px 18px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.02);
+}
+
+.plan-bucket-card:hover {
+  border-color: #bfdbfe;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+  transform: translateY(-1px);
+}
+
+.plan-bucket-card.is-priority {
+  background: #f8fbff;
+  border-color: #93c5fd;
+}
+
+.bucket-left-col {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.bucket-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bucket-details-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 320px;
+}
+
+.bucket-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bucket-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.priority-target-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  font-size: 10px;
+  font-weight: 800;
+  color: #2563eb;
+}
+
+.bucket-desc {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}
+
+.bucket-figures-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.bucket-amount-text {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.bucket-pct-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+/* Advisory Starting Point Callout */
+.starting-point-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 16px;
+  padding: 14px 18px;
+  font-size: 13px;
+  color: #1e40af;
+  line-height: 1.45;
+}
+
+.starting-point-banner strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #1e3a8a;
+  margin-bottom: 2px;
+}
+
+/* ==========================================================================
+   Screen 9: Customize Rule / Slider Styles
+   ========================================================================== */
+.rule-name-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1px solid var(--color-card-border);
+  border-radius: 16px;
+  padding: 12px 18px;
+}
+
+.rule-name-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rule-name-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rule-name-input {
+  background: transparent;
+  border: none;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  outline: none;
+  font-family: inherit;
+}
+
+.custom-tools-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  transition: all 0.15s ease;
+}
+
+.btn-tool-chip:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #2563eb;
+}
+
+/* Slider Category Cards */
+.custom-slider-card {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: all 0.15s ease;
+}
+
+.custom-slider-card:hover {
+  border-color: #bfdbfe;
+}
+
+.slider-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.slider-info-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slider-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-stepper-round {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  transition: all 0.15s ease;
+}
+
+.btn-stepper-round:hover {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.range-slider-input {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  outline: none;
+}
+
+.range-slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #2563eb;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+  transition: transform 0.1s ease;
+}
+
+.range-slider-input::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.balance-status-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.balance-status-alert.balanced {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #059669;
+}
+
+.balance-status-alert.warning {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #d97706;
+}
+
+/* ==========================================================================
+   Screen 10: Plan Saved / Activated Styles
+   ========================================================================== */
+.saved-success-icon-box {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: #ecfdf5;
+  border: 2px solid #a7f3d0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #059669;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
+  margin-bottom: 8px;
+}
+
+.saved-breakdown-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.saved-metric-tile {
+  background: #f8fafc;
+  border: 1px solid var(--color-card-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.saved-metric-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.saved-metric-amount {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.saved-metric-pct {
+  font-size: 11px;
+  font-weight: 600;
+  color: #2563eb;
+}
+
+.saved-benefit-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.saved-benefit-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.saved-benefit-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.saved-benefit-desc {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+/* Common Actions */
+.plan-actions-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.btn-secondary-plan {
+  width: 100%;
+  height: 50px;
+  border-radius: var(--radius-pill);
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+
+.btn-secondary-plan:hover {
+  background-color: #dbeafe;
+}
+
+/* Responsive Mobile Breakpoint */
+@media (max-width: 991px) {
+  .plan-card-container {
+    padding: 24px 20px;
+  }
+
+  .plan-heading {
+    font-size: 24px;
+  }
+
+  .saved-breakdown-grid {
+    grid-template-columns: 1fr;
+  }
+}

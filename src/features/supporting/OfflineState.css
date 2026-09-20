@@ -1,0 +1,302 @@
+/* ==========================================================================
+   Screen 15: Offline State / Network Failure CSS
+   Responsive 2-Column Desktop Grid (1000px max) + Centered Fluid Card
+   Fintech Color Palette: Crisp Slate, Royal Blue, Warning Accents
+   ========================================================================== */
+
+.offline-page-wrapper {
+  min-height: 100vh;
+  background-color: var(--color-bg-light);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Topbar */
+.offline-topbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--color-card-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.offline-topbar-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.offline-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.offline-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+/* Main Container */
+.offline-main-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 36px 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.offline-content-card {
+  background: #ffffff;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-card);
+  padding: 36px 24px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  max-width: 540px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+}
+
+@media (min-width: 992px) {
+  .offline-content-card {
+    padding: 48px 40px;
+    max-width: 600px;
+  }
+}
+
+/* Illustration Box */
+.offline-icon-circle-wrap {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background-color: #eff6ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.offline-inner-dark-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: #0f172a;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 16px rgba(15, 23, 42, 0.2);
+}
+
+.offline-mini-badge {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+/* Headings */
+.offline-heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.offline-main-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 992px) {
+  .offline-main-title {
+    font-size: 28px;
+  }
+}
+
+.offline-sub-title {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  line-height: 1.55;
+  max-width: 440px;
+}
+
+/* Connection Status Card */
+.connection-status-card {
+  width: 100%;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: left;
+}
+
+.conn-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.conn-label-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.conn-status-pill {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.data-protected-banner {
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.data-protected-text {
+  font-size: 12px;
+  color: #1e3a8a;
+  line-height: 1.45;
+}
+
+.conn-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.btn-check-status {
+  background: none;
+  border: none;
+  color: var(--color-text-primary);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Action CTAs */
+.offline-actions-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.btn-retry-primary {
+  width: 100%;
+  height: 48px;
+  border-radius: 14px;
+  background-color: #0f172a;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+}
+
+.btn-retry-primary:hover {
+  background-color: #1e293b;
+  transform: translateY(-1px);
+}
+
+.btn-back-secondary {
+  width: 100%;
+  height: 48px;
+  border-radius: 14px;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-back-secondary:hover {
+  background-color: #dbeafe;
+}
+
+.btn-cached-dashboard {
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.btn-cached-dashboard:hover {
+  text-decoration: underline;
+}
+
+/* Footer Note */
+.offline-footer-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+  margin-top: 6px;
+}

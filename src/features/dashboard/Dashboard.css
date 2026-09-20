@@ -1,0 +1,550 @@
+/* ==========================================================================
+   Smart Money Manager — Home Dashboard (Screen 11) Responsive Styles
+   Full-Size 2-Column Desktop & Fluid Mobile Architecture
+   ========================================================================== */
+
+.dashboard-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-canvas-bg);
+  position: relative;
+  padding-bottom: 72px; /* space for mobile bottom tab bar */
+}
+
+/* Topbar for Dashboard */
+.dashboard-topbar {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-card-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.dashboard-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 20px;
+}
+
+.dashboard-user-greeting-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar-badge-wrap {
+  position: relative;
+}
+
+.dashboard-avatar-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+}
+
+.user-online-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background-color: #10b981;
+  border: 2px solid #ffffff;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
+
+.dashboard-greeting-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.greeting-name {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.greeting-date {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.dashboard-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-dash-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-dash-icon:hover {
+  background-color: #dbeafe;
+  transform: translateY(-1px);
+}
+
+/* Main Dashboard Container */
+.dashboard-main-container {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 20px 48px;
+  width: 100%;
+}
+
+.dashboard-content-grid {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (min-width: 992px) {
+  .dashboard-content-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 36px;
+    align-items: start;
+  }
+}
+
+.dash-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dash-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Monthly Income Hero Card */
+.monthly-income-hero-card {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%);
+  color: #ffffff;
+  border-radius: 24px;
+  padding: 26px 24px;
+  box-shadow: 0 10px 30px -4px rgba(37, 99, 235, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: relative;
+  overflow: hidden;
+}
+
+.income-hero-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.income-hero-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #93c5fd;
+}
+
+.active-baseline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.active-baseline-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #34d399;
+}
+
+.income-hero-amount-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.income-hero-big-number {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.income-hero-unit {
+  font-size: 16px;
+  color: #bfdbfe;
+  font-weight: 600;
+}
+
+.income-hero-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 12.5px;
+}
+
+.allocation-status-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #e0e7ff;
+}
+
+.cycle-info-btn {
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* Quick Metrics Row */
+.quick-metrics-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.quick-metric-card {
+  background: #ffffff;
+  border: 1px solid var(--color-card-border);
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-metric-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.quick-metric-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.quick-metric-sub {
+  font-size: 11px;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+/* Expense Tracking Teaser Card */
+.tracking-teaser-card {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.teaser-icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.15);
+}
+
+.teaser-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1e3a8a;
+  margin-bottom: 3px;
+}
+
+.teaser-desc {
+  font-size: 12.5px;
+  color: #3b82f6;
+  line-height: 1.5;
+}
+
+/* Your Money Plan Main Card */
+.money-plan-dashboard-card {
+  background-color: #ffffff;
+  border: 1px solid var(--color-card-border);
+  border-radius: 24px;
+  padding: 26px 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.plan-dash-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.plan-dash-title-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-dash-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.plan-dash-sub {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+.rule-name-badge {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Category rows in Dashboard */
+.dashboard-categories-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dash-category-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 12px 14px;
+  transition: all 0.15s ease;
+}
+
+.dash-category-item:hover {
+  background: #ffffff;
+  border-color: #bfdbfe;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+}
+
+.dash-category-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dash-category-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dash-category-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-category-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash-category-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.pct-chip-mini {
+  font-size: 10.5px;
+  font-weight: 700;
+  background: #eff6ff;
+  color: #2563eb;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid #bfdbfe;
+}
+
+.priority-chip-mini {
+  font-size: 10px;
+  font-weight: 800;
+  background: #2563eb;
+  color: #ffffff;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+}
+
+.dash-category-sub {
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+}
+
+.dash-category-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.dash-category-amount {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.dash-category-target-label {
+  font-size: 11px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* Dashboard Action Buttons Row */
+.dashboard-actions-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.btn-dash-primary {
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);
+  transition: all 0.15s ease;
+}
+
+.btn-dash-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+}
+
+.btn-dash-secondary {
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+
+.btn-dash-secondary:hover {
+  background-color: #dbeafe;
+}
+
+/* Bottom Tab Navigation Bar */
+.bottom-tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--color-card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 100;
+  max-width: 600px;
+  margin: 0 auto;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
+}
+
+@media (min-width: 992px) {
+  .bottom-tab-bar {
+    display: none; /* on desktop, navigation is in the topbar or sidebar */
+  }
+}
+
+.tab-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.tab-nav-item.active {
+  color: #2563eb;
+  font-weight: 700;
+}

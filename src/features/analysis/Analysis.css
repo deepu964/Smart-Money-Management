@@ -1,0 +1,396 @@
+/* ==========================================================================
+   Smart Money Manager — Money Analysis & Suggestions (Screen 12) Styles
+   Full-Size Responsive 2-Column Architecture & Modern Fintech Palette
+   ========================================================================== */
+
+.analysis-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-canvas-bg);
+  position: relative;
+  padding-bottom: 72px; /* space for mobile tab bar */
+}
+
+/* Topbar */
+.analysis-topbar {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-card-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.analysis-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 20px;
+}
+
+.analysis-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.analysis-title-group {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.analysis-main-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.analysis-sub-title {
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+}
+
+/* Main Container */
+.analysis-main-container {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 20px 48px;
+  width: 100%;
+}
+
+.analysis-content-grid {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+@media (min-width: 992px) {
+  .analysis-content-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 40px;
+    align-items: start;
+  }
+}
+
+.analysis-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.analysis-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Monthly Inflow Card */
+.inflow-summary-card {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  color: #ffffff;
+  border-radius: 24px;
+  padding: 26px 24px;
+  box-shadow: 0 10px 30px -4px rgba(37, 99, 235, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.inflow-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.inflow-tag-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #bfdbfe;
+}
+
+.balanced-plan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.inflow-big-amount {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+/* Allocation Metrics Section */
+.allocation-metrics-card {
+  background-color: #ffffff;
+  border: 1px solid var(--color-card-border);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.metrics-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.metrics-section-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.metrics-active-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #2563eb;
+  background: #eff6ff;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid #bfdbfe;
+}
+
+.metric-pillar-tile {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.15s ease;
+}
+
+.metric-pillar-tile:hover {
+  background: #ffffff;
+  border-color: #bfdbfe;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+}
+
+.pillar-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pillar-icon-name-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pillar-icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pillar-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.pillar-amount-sub {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.pillar-pct-badge {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.pillar-explanation-box {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 10px 14px;
+  border: 1px solid #edf2f7;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+/* Tailored Planning Suggestions Section */
+.suggestions-card {
+  background-color: #ffffff;
+  border: 1px solid var(--color-card-border);
+  border-radius: 24px;
+  padding: 26px 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.suggestions-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.suggestions-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.suggestions-subtitle {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.suggestion-item-card {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.2s ease;
+}
+
+.suggestion-item-card:hover {
+  background: #ffffff;
+  border-color: #bfdbfe;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.08);
+  transform: translateY(-1px);
+}
+
+.suggestion-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.suggestion-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.suggestion-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.priority-tag-pill {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #2563eb;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.suggestion-body-text {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.suggestion-body-text strong {
+  color: var(--color-text-primary);
+}
+
+.suggestion-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2563eb;
+  cursor: pointer;
+  transition: color 0.15s ease;
+  width: fit-content;
+}
+
+.suggestion-action-link:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+/* Actions */
+.analysis-actions-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.btn-analysis-primary {
+  height: 52px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: var(--shadow-cta);
+  transition: all 0.15s ease;
+}
+
+.btn-analysis-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+}
+
+.btn-analysis-secondary {
+  height: 50px;
+  border-radius: var(--radius-pill);
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.btn-analysis-secondary:hover {
+  background-color: #dbeafe;
+}

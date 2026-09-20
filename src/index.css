@@ -1,0 +1,290 @@
+/* ==========================================================================
+   Smart Money Manager — Global Design System Tokens & Base Styles
+   Professional Modern Fintech Palette (Vibrant, Fresh & Trustworthy)
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+  
+  /* Color Palette - Fresh, Inviting, Professional */
+  --color-canvas-bg: #f8fafc;
+  --color-canvas-surface: #ffffff;
+  --color-card: #ffffff;
+  --color-card-border: #e2e8f0;
+  --color-card-border-hover: #cbd5e1;
+  --color-card-subtle: #f1f5f9;
+  
+  /* Text Colors */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  
+  /* Brand & Accent Colors (Modern Royal Blue / Indigo) */
+  --color-brand-primary: #2563eb;
+  --color-brand-primary-hover: #1d4ed8;
+  --color-brand-primary-active: #1e40af;
+  --color-brand-secondary-bg: #eff6ff;
+  --color-brand-secondary-text: #1d4ed8;
+  --color-brand-secondary-hover: #dbeafe;
+  
+  /* Badges & Status */
+  --color-badge-blue-bg: #eff6ff;
+  --color-badge-blue-border: #bfdbfe;
+  --color-badge-blue-text: #1d4ed8;
+  --color-badge-neutral-bg: #ffffff;
+  --color-badge-neutral-border: #e2e8f0;
+  --color-badge-neutral-text: #334155;
+  
+  /* Category Allocation Segment Colors (Harmonious, distinct, friendly) */
+  --color-alloc-needs: #2563eb;         /* Royal Indigo Blue: Rent, utilities */
+  --color-alloc-savings: #10b981;       /* Emerald Mint: Investments, savings */
+  --color-alloc-wants: #f59e0b;         /* Warm Amber: Dining, leisure */
+  --color-alloc-emergency: #8b5cf6;     /* Safety Violet: Safety cushion */
+  --color-alloc-flex: #06b6d4;          /* Fresh Cyan: Spontaneous flex */
+  
+  /* Layout Sizing */
+  --container-max-width: 1200px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --radius-pill: 9999px;
+  
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-card: 0 8px 30px -4px rgba(15, 23, 42, 0.06), 0 2px 8px -2px rgba(15, 23, 42, 0.03);
+  --shadow-card-hover: 0 16px 36px -4px rgba(15, 23, 42, 0.1), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+  --shadow-cta: 0 6px 20px rgba(37, 99, 235, 0.28);
+}
+
+/* ==========================================================================
+   Dark Mode Design Tokens & Global Component Overrides
+   ========================================================================== */
+
+[data-theme="dark"] {
+  --color-canvas-bg: #090e1a;
+  --color-canvas-surface: #111a2e;
+  --color-card: #131d33;
+  --color-card-border: #1e2e4f;
+  --color-card-border-hover: #293f6c;
+  --color-card-subtle: #0f172a;
+  --color-bg-light: #090e1a;
+
+  /* Text */
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #64748b;
+
+  /* Brand Accents */
+  --color-brand-primary: #3b82f6;
+  --color-brand-primary-hover: #60a5fa;
+  --color-brand-primary-active: #2563eb;
+  --color-brand-secondary-bg: #172544;
+  --color-brand-secondary-text: #93c5fd;
+  --color-brand-secondary-hover: #1e3a8a;
+
+  /* Badges */
+  --color-badge-blue-bg: #172544;
+  --color-badge-blue-border: #25447a;
+  --color-badge-blue-text: #93c5fd;
+  --color-badge-neutral-bg: #131d33;
+  --color-badge-neutral-border: #1e2e4f;
+  --color-badge-neutral-text: #cbd5e1;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 8px 30px -4px rgba(0, 0, 0, 0.6);
+  --shadow-card-hover: 0 16px 36px -4px rgba(0, 0, 0, 0.75);
+}
+
+/* Dark Theme Component Overrides */
+[data-theme="dark"] body {
+  background-color: #090e1a;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .welcome-navbar,
+[data-theme="dark"] .auth-topbar,
+[data-theme="dark"] .onboarding-topbar,
+[data-theme="dark"] .plan-topbar,
+[data-theme="dark"] .dashboard-topbar,
+[data-theme="dark"] .analysis-topbar,
+[data-theme="dark"] .settings-topbar,
+[data-theme="dark"] .empty-topbar,
+[data-theme="dark"] .offline-topbar {
+  background-color: #0d1527 !important;
+  border-bottom-color: #1e2e4f !important;
+}
+
+[data-theme="dark"] .bottom-tab-bar {
+  background-color: #0d1527 !important;
+  border-top-color: #1e2e4f !important;
+}
+
+[data-theme="dark"] .auth-card-container,
+[data-theme="dark"] .onboarding-card-container,
+[data-theme="dark"] .plan-card-container,
+[data-theme="dark"] .dashboard-hero-card,
+[data-theme="dark"] .dashboard-plan-card,
+[data-theme="dark"] .allocation-metrics-card,
+[data-theme="dark"] .suggestions-card,
+[data-theme="dark"] .settings-profile-card,
+[data-theme="dark"] .active-plan-card,
+[data-theme="dark"] .preferences-card,
+[data-theme="dark"] .empty-content-card,
+[data-theme="dark"] .offline-content-card,
+[data-theme="dark"] .plan-activation-card,
+[data-theme="dark"] .live-sim-card,
+[data-theme="dark"] .preview-console-card {
+  background-color: #131d33 !important;
+  border-color: #1e2e4f !important;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .expense-item-row,
+[data-theme="dark"] .priority-choice-card,
+[data-theme="dark"] .custom-slider-card,
+[data-theme="dark"] .plan-bucket-card,
+[data-theme="dark"] .category-target-row,
+[data-theme="dark"] .metric-pillar-tile,
+[data-theme="dark"] .suggestion-item-card,
+[data-theme="dark"] .empty-prop-item,
+[data-theme="dark"] .connection-status-card,
+[data-theme="dark"] .rule-name-card,
+[data-theme="dark"] .income-display-card,
+[data-theme="dark"] .committed-total-card,
+[data-theme="dark"] .benchmark-callout-card {
+  background-color: #17243e !important;
+  border-color: #21355c !important;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] input[type="text"],
+[data-theme="dark"] input[type="email"],
+[data-theme="dark"] input[type="password"],
+[data-theme="dark"] input[type="number"],
+[data-theme="dark"] .expense-input-wrapper {
+  background-color: #0d1527 !important;
+  color: #f8fafc !important;
+  border-color: #21355c !important;
+}
+
+[data-theme="dark"] .btn-dash-icon,
+[data-theme="dark"] .btn-icon-back {
+  background-color: #17243e;
+  border-color: #21355c;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .btn-quick-chip,
+[data-theme="dark"] .btn-tool-chip,
+[data-theme="dark"] .btn-edit-profile {
+  background-color: #17243e;
+  border-color: #21355c;
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .btn-quick-chip:hover,
+[data-theme="dark"] .btn-tool-chip:hover {
+  background-color: #1e3152;
+  border-color: #3b82f6;
+  color: #60a5fa;
+}
+
+[data-theme="dark"] .preference-row-item {
+  border-bottom-color: #1e2e4f !important;
+}
+
+[data-theme="dark"] .doc-sheet {
+  background-color: #131d33 !important;
+  border-color: #1e2e4f !important;
+}
+
+[data-theme="dark"] .doc-rupee-circle,
+[data-theme="dark"] .offline-inner-dark-circle {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+}
+
+/* Reset & Normalization */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  background-color: var(--color-canvas-bg);
+  color: var(--color-text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  cursor: pointer;
+  background: none;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Responsive Container */
+.site-container {
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+@media (min-width: 768px) {
+  .site-container {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-container {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+/* Scrollbar aesthetic */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
