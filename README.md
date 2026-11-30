@@ -84,11 +84,7 @@ npm install
 npm run dev
 ```
 
-**5. Open the application**
 
-Visit:
-
-http://localhost:5173
 
 ## 🖥️ Live Demo
 
