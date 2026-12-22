@@ -1,103 +1,74 @@
-# Smart Money Manager (MMA) 💰
+# Smart Money Manager (v1.2.0)
 
-A mobile-first personal finance management application designed for young professionals and early earners with a monthly income of ₹15,000–₹50,000.
+Smart Money Manager is a client-side personal budgeting web application built with React and Vite. It helps early earners turn their monthly take-home income and recurring fixed expenses into a simple, customizable 50/30/20-style monthly budget in Indian Rupees (`₹`).
 
-Smart Money Manager helps users organize their finances through an interactive interface for managing income, expenses and financial planning.
+## Features
 
-## 🛠️ Technology Stack
+- **Landing & Demo Auth:** Overview with an interactive example budget preview, plus local demo login and registration screens.
+- **3-Step Onboarding:** Monthly income setup, editable fixed expenses, and financial priority selection (`emergency`, `savings`, `debt`, `balanced`).
+- **Rule-Based Budget Engine:** Deterministic, integer-paise calculation that covers fixed expenses inside Needs and adjusts remaining allocations based on your chosen priority.
+- **Plan Customizer:** Adjust category percentages, add or remove custom categories, and validate allocations against income and fixed costs.
+- **Dashboard & Budget Analysis:** Overview of planned income, fixed expenses, remaining budget, planned daily wants target (`Wants ÷ 30 days`), and category distribution.
+- **Settings & Themes:** Light/dark theme toggle, JSON budget export, and explicit browser data clearing.
 
-### Frontend
-- **Framework:** React 19
-- **Build Tool:** Vite 6
-- **Icons:** Lucide React
-- **Styling:** Vanilla CSS with custom design tokens and CSS variables
-- **Typography:** Google Fonts – Plus Jakarta Sans and Inter
-- **Routing:** Client-side routing using the HTML5 History API
+## Tech Stack
 
-### Backend & Database
+- React 19 (JavaScript)
+- Vite 6
+- Vanilla CSS with CSS custom properties
+- Lucide React icons
 
-**Current Architecture:** Client-Side Single Page Application (SPA).
-
-- Application state and calculations are managed using React hooks (`useState`, `useEffect`).
-- Data persistence currently uses browser `localStorage`.
-- Node.js, Express.js and MongoDB are not currently connected.
-- Firebase Authentication and Firestore are also not currently connected.
-
-The project includes documentation for potential future backend integration using either Firebase or a Node.js, Express.js and MongoDB stack.
-
-## 📚 Project Documentation
-
-The `docs/` directory contains technical documentation and implementation guides.
-
-### Architecture & Technical Documentation
-
-- [Technology Stack and Tools](docs/TECH_STACK_AND_TOOLS.md)
-- [System Architecture](docs/ARCHITECTURE.md)
-
-### Backend Implementation Guides
-
-- [Node.js and Express Backend Setup](docs/NODE_BACKEND_SETUP_GUIDE.md)
-- [MongoDB Connection and Schemas](docs/MONGODB_CONNECTION_GUIDE.md)
-- [Authentication with JWT and bcrypt](docs/AUTH_INTEGRATION_GUIDE.md)
-
-### Application Screen Specifications
-
-- [01 – Landing Page](docs/01_LANDING_PAGE.md)
-- [02 – Authentication Flow](docs/02_AUTH_FLOW.md)
-- [03 – Onboarding Flow](docs/03_ONBOARDING_FLOW.md)
-- [04 – Plan Engine](docs/04_PLAN_ENGINE.md)
-- [05 – Home Dashboard](docs/05_HOME_DASHBOARD.md)
-- [06 – Money Analysis](docs/06_MONEY_ANALYSIS.md)
-- [07 – Supporting Screens](docs/07_SUPPORTING_SCREENS.md)
-- [08 – Theme System](docs/08_THEME_SYSTEM.md)
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 18 or later
-- npm
-
-### Installation
-
-**1. Clone the repository**
-
-```bash
-git clone https://github.com/deepu964/Smart-Money-Management.git
-```
-
-**2. Navigate to the project directory**
-
-```bash
-cd Smart-Money-Management
-```
-
-**3. Install dependencies**
+## Getting Started
 
 ```bash
 npm install
-```
-
-**4. Start the development server**
-
-```bash
 npm run dev
 ```
 
+### Scripts
 
+- `npm run dev` — Start the Vite development server (port `3000`)
+- `npm run build` — Build the production bundle into `dist/`
+- `npm run preview` — Preview the production build locally
+- `npm test` — Run dependency-free unit tests with Node's built-in test runner
 
-## 🖥️ Live Demo
+## Project Structure
 
-[Smart Money Manager – Live Application](https://smart-money-management-nine.vercel.app/)
+```text
+src/
+├── components/           # Shared UI components (Button, FormField, PageHeader, StepIndicator)
+├── features/
+│   ├── landing/          # WelcomeScreen
+│   ├── auth/             # LoginScreen, SignUpScreen
+│   ├── onboarding/       # IncomeSetupScreen, FixedExpensesScreen, FinancialPriorityScreen
+│   ├── moneyPlan/        # PlanGenerationScreen, SuggestedPlanScreen, CustomizeRuleScreen, PlanSavedScreen
+│   ├── dashboard/        # HomeDashboardScreen
+│   ├── analysis/         # MoneyAnalysisScreen
+│   └── supporting/       # ProfileSettingsScreen, EmptyStateScreen, OfflineStateScreen
+├── utils/
+│   ├── budgetCalculator.js
+│   ├── budgetStorage.js
+│   └── formatCurrency.js
+├── App.jsx               # Route orchestrator and application state
+└── index.css             # Design tokens and base styles
+```
 
-## 👨‍💻 Author
+## Budget Engine & Local Persistence
 
-**Deepak MV**
+- **Calculations:** All calculations use integer paise (`budgetCalculator.js`) with largest-remainder rounding so category allocations sum to monthly income without floating-point drift. Fixed expenses exceeding income are flagged as a shortfall rather than silently scaled down.
+- **Persistence:** Onboarding inputs and saved plans are stored locally in `localStorage` under `smm_v1_2_budget`, and theme preference is stored under `smm_theme`.
 
-- GitHub: [deepu964](https://github.com/deepu964)
-- Portfolio: [Personal Portfolio](https://deepak-portfolio-eta-cyan.vercel.app/)
-- LinkedIn: [Deepak MV](https://www.linkedin.com/in/deepak--mv/)
+## Version 1.2 Improvements
 
----
+- Simplified all 15 screens following the 10-second UX rule and consistent light/dark design tokens.
+- Replaced hardcoded 50/30/20 splits and fake generation timers with a deterministic adaptive budget engine.
+- Added `localStorage` persistence, outdated-plan detection, and accessible confirmation dialogs.
+- Removed unsupported encryption, AI, and regulatory compliance claims.
 
-*Built with React, JavaScript and Vite.*
+## Current Limitations
+
+- **Simulated authentication:** Login and sign-up are local demo flows; no passwords or credentials are verified or persisted.
+- **No backend or database:** All budget data is stored locally in the browser and is lost if browser site data is cleared.
+- **No bank integration:** There is no automatic bank sync or live transaction tracking.
+- **Rule-based calculations:** Allocations are deterministic and rule-based, not AI-generated.
+- **No full offline cache:** There is no service worker; already-loaded screens can read local budget data while offline, but full offline page loading is not guaranteed.

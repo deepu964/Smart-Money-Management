@@ -85,3 +85,23 @@ test('15. Saving, reopening, and clearing on account switch', () => {
   clearBudgetState(storage);
   assert.equal(loadBudgetState(storage), null);
 });
+
+test('16. Clearing budget state preserves unrelated keys like theme and handles write errors', () => {
+  const storage = createMemoryStorage();
+  storage.setItem('smm_theme', 'dark');
+  saveBudgetState({ ownerKey: 'a@example.com', onboardingData: DEFAULT_ONBOARDING_DATA }, storage);
+
+  clearBudgetState(storage);
+  assert.equal(storage.getItem(BUDGET_STORAGE_KEY), null);
+  assert.equal(storage.getItem('smm_theme'), 'dark');
+
+  const failingStorage = {
+    getItem: () => null,
+    setItem: () => {
+      throw new Error('QuotaExceededError');
+    },
+    removeItem: () => {},
+  };
+  const failed = saveBudgetState({ onboardingData: DEFAULT_ONBOARDING_DATA }, failingStorage);
+  assert.equal(failed.ok, false);
+});
