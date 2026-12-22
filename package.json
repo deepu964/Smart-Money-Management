@@ -1,12 +1,13 @@
 {
   "name": "smart-money-manager",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test src/utils/budgetCalculator.test.js src/utils/budgetStorage.test.js"
   },
   "dependencies": {
     "lucide-react": "^1.16.0",

@@ -14,6 +14,8 @@ import MoneyAnalysisScreen from './features/analysis/MoneyAnalysisScreen';
 import ProfileSettingsScreen from './features/supporting/ProfileSettingsScreen';
 import EmptyStateScreen from './features/supporting/EmptyStateScreen';
 import OfflineStateScreen from './features/supporting/OfflineStateScreen';
+import PageHeader from './components/PageHeader';
+import Button from './components/Button';
 import { Sun, Moon } from 'lucide-react';
 import { calculateAdaptiveBudget, sumFixedExpenses } from './utils/budgetCalculator';
 import {
@@ -64,7 +66,7 @@ export default function App() {
   // Initialize route from current window.location.pathname
   const [currentScreen, setCurrentScreen] = useState(() => {
     const path = window.location.pathname;
-    return pathToScreen[path] || 'welcome';
+    return pathToScreen[path] || 'notfound';
   });
 
   const [initialPersisted] = useState(() => loadBudgetState());
@@ -111,12 +113,22 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const path = window.location.pathname;
-      const screen = pathToScreen[path] || 'welcome';
+      const screen = pathToScreen[path] || 'notfound';
       setCurrentScreen(screen);
     };
 
     window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    const hasValidPlan = Boolean(
+    savedPlan && savedPlan.income > 0 && savedPlan.categories?.length,
+  );
+
+  const handleClearBudgetData = () => {
+    clearBudgetState();
+    setOnboardingData(DEFAULT_ONBOARDING_DATA);
+    setSavedPlan(null);
+  };
+
+  return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   // Handlers for Landing & Auth
@@ -231,6 +243,16 @@ export default function App() {
   // Dashboard -> View Analysis handler (Routes to Screen 12)
   const handleViewAnalysis = () => {
     navigateTo('analysis');
+  };
+
+  const hasValidPlan = Boolean(
+    savedPlan && savedPlan.income > 0 && savedPlan.categories?.length,
+  );
+
+  const handleClearBudgetData = () => {
+    clearBudgetState();
+    setOnboardingData(DEFAULT_ONBOARDING_DATA);
+    setSavedPlan(null);
   };
 
   return (
@@ -368,15 +390,14 @@ export default function App() {
       {currentScreen === 'settings' && (
         <ProfileSettingsScreen
           user={user}
+          onboardingData={onboardingData}
           savedPlan={savedPlan}
           theme={theme}
           onToggleTheme={toggleTheme}
           onUpdateUser={(updated) => setUser((prev) => ({ ...prev, ...updated }))}
-          onEditPlan={() => navigateTo('customize')}
-          onSwitchRule={() => navigateTo('customize')}
+          onClearBudgetData={handleClearBudgetData}
           onLogout={() => {
-            clearBudgetState();
-            setSavedPlan(null);
+            handleClearBudgetData();
             setUser({ name: '', email: '', isLoggedIn: false });
             navigateTo('welcome');
           }}
@@ -388,8 +409,11 @@ export default function App() {
       {currentScreen === 'empty' && (
         <EmptyStateScreen
           user={user}
+          hasSavedPlan={hasValidPlan}
           onCreatePlan={() => navigateTo('income')}
+          onGoToDashboard={() => navigateTo('dashboard')}
           onExploreSamplePlan={() => {
+            if (hasValidPlan) return;
             const sample = calculateAdaptiveBudget(DEFAULT_ONBOARDING_DATA);
             const samplePlan = {
               ruleName: 'Sample Monthly Plan',
@@ -410,12 +434,28 @@ export default function App() {
 
       {/* 15. Screen 15: Offline State (URL: /offline) */}
       {currentScreen === 'offline' && (
-        <OfflineStateScreen 
-          onRetryConnection={() => navigateTo('dashboard')}
-          onBackToPrevious={() => navigateTo('dashboard')}
+        <OfflineStateScreen
+          hasValidPlan={hasValidPlan}
+          onBackToPrevious={() => navigateTo(hasValidPlan ? 'dashboard' : 'empty')}
           onGoToDashboard={() => navigateTo('dashboard')}
-          onClose={() => navigateTo('dashboard')}
+          onGoToEmpty={() => navigateTo('empty')}
         />
+      )}
+
+      {/* Unknown route fallback */}
+      {currentScreen === 'notfound' && (
+        <div className="empty-page">
+          <PageHeader onBrandClick={() => navigateTo('welcome')} />
+          <main className="empty-main">
+            <div className="empty-card">
+              <h1 className="empty-title">Page not found</h1>
+              <p className="empty-subtitle">The page you requested does not exist.</p>
+              <Button variant="primary" onClick={() => navigateTo('welcome')}>
+                Go to home
+              </Button>
+            </div>
+          </main>
+        </div>
       )}
 
       {/* Global Quick Theme Switcher Button */}
