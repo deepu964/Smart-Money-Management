@@ -14,7 +14,14 @@ import MoneyAnalysisScreen from './features/analysis/MoneyAnalysisScreen';
 import ProfileSettingsScreen from './features/supporting/ProfileSettingsScreen';
 import EmptyStateScreen from './features/supporting/EmptyStateScreen';
 import OfflineStateScreen from './features/supporting/OfflineStateScreen';
-import { CheckCircle2, ArrowRight, Sun, Moon } from 'lucide-react';
+import { Sun, Moon } from 'lucide-react';
+import { calculateAdaptiveBudget, sumFixedExpenses } from './utils/budgetCalculator';
+import {
+  clearBudgetState,
+  DEFAULT_ONBOARDING_DATA,
+  loadBudgetState,
+  saveBudgetState,
+} from './utils/budgetStorage';
 
 // Route path mapping
 const screenToPath = {
@@ -60,39 +67,20 @@ export default function App() {
     return pathToScreen[path] || 'welcome';
   });
 
-  const [user, setUser] = useState({
-    name: 'Deepak',
-    email: 'deepak@example.com',
+  const [initialPersisted] = useState(() => loadBudgetState());
+
+  const [user, setUser] = useState(() => ({
+    name: initialPersisted?.ownerKey ? initialPersisted.ownerKey.split('@')[0] : 'Demo User',
+    email: initialPersisted?.ownerKey || '',
     isLoggedIn: false,
-  });
+  }));
 
-  const [onboardingData, setOnboardingData] = useState({
-    monthlyIncome: 30000,
-    payFrequency: 'Monthly',
-    fixedExpenses: [
-      { id: 'rent', name: 'Rent & Housing', sub: 'Essential Shelter', amount: 10000 },
-      { id: 'emi', name: 'EMI / Loans', sub: 'Debt Obligations', amount: 3000 },
-      { id: 'utilities', name: 'Utilities', sub: 'Electricity, Water & Wi-Fi', amount: 2000 },
-      { id: 'subscriptions', name: 'Subscriptions', sub: 'Cloud, OTT, Gym Membership', amount: 1000 },
-      { id: 'family', name: 'Family Support', sub: 'Care & Dependent Remittance', amount: 0 },
-    ],
-    financialPriority: 'emergency',
-  });
+  const [onboardingData, setOnboardingData] = useState(
+    () => initialPersisted?.onboardingData || DEFAULT_ONBOARDING_DATA,
+  );
 
-  const [savedPlan, setSavedPlan] = useState({
-    ruleName: 'My Balanced Rule',
-    income: 30000,
-    categories: [
-      { id: 'needs', name: 'Needs & Essentials', amount: 15000, pct: 50 },
-      { id: 'savings', name: 'Savings & Wealth', amount: 6000, pct: 20 },
-      { id: 'emergency', name: 'Emergency Fund', amount: 3000, pct: 10 },
-      { id: 'wants', name: 'Wants & Leisure', amount: 4500, pct: 15 },
-      { id: 'flex', name: 'Other & Buffer', amount: 1500, pct: 5 },
-    ],
-    totalPct: 100,
-  });
-
-  const [notice, setNotice] = useState(null);
+  const [savedPlan, setSavedPlan] = useState(() => initialPersisted?.savedPlan || null);
+  const [storageSaved, setStorageSaved] = useState(true);
 
   // Theme state: 'light' (white) or 'dark' (midnight)
   const [theme, setTheme] = useState(() => {
@@ -136,25 +124,66 @@ export default function App() {
   const handleLogin = () => navigateTo('login');
   const handleBackToHome = () => navigateTo('welcome');
 
+  const persistState = (nextOwnerKey, nextOnboarding, nextPlan) => {
+    const result = saveBudgetState({
+      ownerKey: nextOwnerKey,
+      onboardingData: nextOnboarding,
+      savedPlan: nextPlan,
+    });
+    setStorageSaved(result.ok);
+    return result.ok;
+  };
+
   const handleAuthSuccess = (userData) => {
+    const nextEmail = (userData.email || '').trim().toLowerCase();
+    const currentPersisted = loadBudgetState();
+    const isDifferentAccount =
+      currentPersisted?.ownerKey && nextEmail && currentPersisted.ownerKey !== nextEmail;
+
+    if (isDifferentAccount) {
+      clearBudgetState();
+      setOnboardingData(DEFAULT_ONBOARDING_DATA);
+      setSavedPlan(null);
+    }
+
     setUser({ ...userData, isLoggedIn: true });
     navigateTo('income');
   };
 
   // Onboarding Step transitions
   const handleIncomeContinue = ({ income, payFrequency }) => {
-    setOnboardingData((prev) => ({ ...prev, monthlyIncome: income, payFrequency }));
+    const nextOnboarding = { ...onboardingData, monthlyIncome: income, payFrequency };
+    const nextPlan =
+      savedPlan && savedPlan.income !== income ? { ...savedPlan, isOutdated: true } : savedPlan;
+    setOnboardingData(nextOnboarding);
+    setSavedPlan(nextPlan);
+    persistState((user.email || '').trim().toLowerCase(), nextOnboarding, nextPlan);
     navigateTo('expenses');
   };
 
   const handleExpensesContinue = ({ expenses }) => {
-    setOnboardingData((prev) => ({ ...prev, fixedExpenses: expenses }));
+    const nextOnboarding = { ...onboardingData, fixedExpenses: expenses };
+    const nextFixedTotal = sumFixedExpenses(expenses);
+    const nextPlan =
+      savedPlan && savedPlan.fixedTotal !== nextFixedTotal
+        ? { ...savedPlan, isOutdated: true }
+        : savedPlan;
+    setOnboardingData(nextOnboarding);
+    setSavedPlan(nextPlan);
+    persistState((user.email || '').trim().toLowerCase(), nextOnboarding, nextPlan);
     navigateTo('priority');
   };
 
   // Step 3 (Priority) complete -> Navigate to Screen 7 (Plan Generation)
   const handlePriorityComplete = ({ priority }) => {
-    setOnboardingData((prev) => ({ ...prev, financialPriority: priority }));
+    const nextOnboarding = { ...onboardingData, financialPriority: priority };
+    const nextPlan =
+      savedPlan && onboardingData.financialPriority !== priority
+        ? { ...savedPlan, isOutdated: true }
+        : savedPlan;
+    setOnboardingData(nextOnboarding);
+    setSavedPlan(nextPlan);
+    persistState((user.email || '').trim().toLowerCase(), nextOnboarding, nextPlan);
     navigateTo('generating');
   };
 
@@ -163,21 +192,21 @@ export default function App() {
     navigateTo('suggested');
   };
 
+  const suggestedPlan = calculateAdaptiveBudget(onboardingData);
+
   // Screen 8 Accept -> Screen 10 (Plan Saved)
   const handleAcceptSuggestedPlan = () => {
-    const inc = onboardingData.monthlyIncome;
-    setSavedPlan({
-      ruleName: 'Adaptive 50/30/20 Rule',
-      income: inc,
-      categories: [
-        { id: 'needs', name: 'Needs & Essentials', amount: Math.round(inc * 0.5), pct: 50 },
-        { id: 'savings', name: 'Savings & Wealth', amount: Math.round(inc * 0.2), pct: 20 },
-        { id: 'emergency', name: 'Emergency Fund', amount: Math.round(inc * 0.1), pct: 10 },
-        { id: 'wants', name: 'Wants & Leisure', amount: Math.round(inc * 0.15), pct: 15 },
-        { id: 'flex', name: 'Other & Buffer', amount: Math.round(inc * 0.05), pct: 5 },
-      ],
-      totalPct: 100,
-    });
+    if (!suggestedPlan.isValid) return;
+    const planToSave = {
+      ruleName: 'Suggested Monthly Plan',
+      income: suggestedPlan.income,
+      fixedTotal: suggestedPlan.fixedTotal,
+      categories: suggestedPlan.categories,
+      totalPct: suggestedPlan.totalPct,
+      isOutdated: false,
+    };
+    setSavedPlan(planToSave);
+    persistState((user.email || '').trim().toLowerCase(), onboardingData, planToSave);
     navigateTo('saved');
   };
 
@@ -188,7 +217,9 @@ export default function App() {
 
   // Screen 9 Save -> Screen 10 (Plan Saved)
   const handleSaveCustomRule = (customPlan) => {
-    setSavedPlan(customPlan);
+    const planToSave = { ...customPlan, isOutdated: false };
+    setSavedPlan(planToSave);
+    persistState((user.email || '').trim().toLowerCase(), onboardingData, planToSave);
     navigateTo('saved');
   };
 
@@ -264,35 +295,43 @@ export default function App() {
 
       {/* 7. Screen 7: Plan Generation (URL: /plan/generating) */}
       {currentScreen === 'generating' && (
-        <PlanGenerationScreen 
+        <PlanGenerationScreen
           onboardingData={onboardingData}
+          budgetPlan={suggestedPlan}
           onComplete={handlePlanGenerated}
+          onEditIncome={() => navigateTo('income')}
+          onEditExpenses={() => navigateTo('expenses')}
         />
       )}
 
       {/* 8. Screen 8: Suggested Money Plan (URL: /plan/suggested) */}
       {currentScreen === 'suggested' && (
-        <SuggestedPlanScreen 
+        <SuggestedPlanScreen
           onboardingData={onboardingData}
+          budgetPlan={suggestedPlan}
           onAcceptPlan={handleAcceptSuggestedPlan}
           onCustomizePlan={handleCustomizePlan}
           onBack={() => navigateTo('priority')}
+          onEditExpenses={() => navigateTo('expenses')}
         />
       )}
 
       {/* 9. Screen 9: Customize Rule (URL: /plan/customize) */}
       {currentScreen === 'customize' && (
-        <CustomizeRuleScreen 
+        <CustomizeRuleScreen
           onboardingData={onboardingData}
+          savedPlan={savedPlan}
+          suggestedPlan={suggestedPlan}
           onSaveRule={handleSaveCustomRule}
-          onBack={() => navigateTo('suggested')}
+          onBack={() => navigateTo(savedPlan ? 'dashboard' : 'suggested')}
         />
       )}
 
       {/* 10. Screen 10: Plan Saved (URL: /plan/saved) */}
       {currentScreen === 'saved' && (
-        <PlanSavedScreen 
+        <PlanSavedScreen
           savedPlan={savedPlan}
+          storageSaved={storageSaved}
           onGoToDashboard={handleGoToDashboard}
           onReviewRule={() => navigateTo('customize')}
         />
@@ -300,21 +339,26 @@ export default function App() {
 
       {/* 11. Screen 11: Home Dashboard (URL: /dashboard) */}
       {currentScreen === 'dashboard' && (
-        <HomeDashboardScreen 
+        <HomeDashboardScreen
           user={user}
+          onboardingData={onboardingData}
           savedPlan={savedPlan}
           onViewAnalysis={handleViewAnalysis}
           onAdjustPlan={() => navigateTo('customize')}
+          onCreatePlan={() => navigateTo('income')}
+          onRecalculatePlan={() => navigateTo('suggested')}
           onOpenSettings={() => navigateTo('settings')}
         />
       )}
 
       {/* 12. Screen 12: Money Analysis & Suggestions (URL: /analysis) */}
       {currentScreen === 'analysis' && (
-        <MoneyAnalysisScreen 
+        <MoneyAnalysisScreen
           user={user}
+          onboardingData={onboardingData}
           savedPlan={savedPlan}
           onAdjustPlan={() => navigateTo('customize')}
+          onCreatePlan={() => navigateTo('income')}
           onBackToDashboard={() => navigateTo('dashboard')}
           onOpenSettings={() => navigateTo('settings')}
         />
@@ -322,7 +366,7 @@ export default function App() {
 
       {/* 13. Screen 13: Profile & Settings (URL: /settings) */}
       {currentScreen === 'settings' && (
-        <ProfileSettingsScreen 
+        <ProfileSettingsScreen
           user={user}
           savedPlan={savedPlan}
           theme={theme}
@@ -331,6 +375,8 @@ export default function App() {
           onEditPlan={() => navigateTo('customize')}
           onSwitchRule={() => navigateTo('customize')}
           onLogout={() => {
+            clearBudgetState();
+            setSavedPlan(null);
             setUser({ name: '', email: '', isLoggedIn: false });
             navigateTo('welcome');
           }}
@@ -340,22 +386,22 @@ export default function App() {
 
       {/* 14. Screen 14: Empty State (URL: /empty) */}
       {currentScreen === 'empty' && (
-        <EmptyStateScreen 
+        <EmptyStateScreen
           user={user}
           onCreatePlan={() => navigateTo('income')}
           onExploreSamplePlan={() => {
-            setOnboardingData({
-              monthlyIncome: 30000,
-              payFrequency: 'Monthly',
-              fixedExpenses: [
-                { id: 'rent', name: 'Rent & Housing', sub: 'Essential Shelter', amount: 10000 },
-                { id: 'emi', name: 'EMI / Loans', sub: 'Debt Obligations', amount: 3000 },
-                { id: 'utilities', name: 'Utilities', sub: 'Electricity, Water & Wi-Fi', amount: 2000 },
-                { id: 'subscriptions', name: 'Subscriptions', sub: 'Cloud, OTT, Gym Membership', amount: 1000 },
-                { id: 'family', name: 'Family Support', sub: 'Care & Dependent Remittance', amount: 0 },
-              ],
-              financialPriority: 'emergency',
-            });
+            const sample = calculateAdaptiveBudget(DEFAULT_ONBOARDING_DATA);
+            const samplePlan = {
+              ruleName: 'Sample Monthly Plan',
+              income: sample.income,
+              fixedTotal: sample.fixedTotal,
+              categories: sample.categories,
+              totalPct: sample.totalPct,
+              isOutdated: false,
+            };
+            setOnboardingData(DEFAULT_ONBOARDING_DATA);
+            setSavedPlan(samplePlan);
+            persistState((user.email || '').trim().toLowerCase(), DEFAULT_ONBOARDING_DATA, samplePlan);
             navigateTo('dashboard');
           }}
           onNavigate={navigateTo}
@@ -401,65 +447,6 @@ export default function App() {
         {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
         <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
       </button>
-
-      {/* Phase Checkpoint Notification */}
-      {notice && (
-        <div style={{
-          position: 'fixed',
-          bottom: '24px',
-          right: '24px',
-          maxWidth: '440px',
-          backgroundColor: '#ffffff',
-          color: '#0f172a',
-          padding: '20px 22px',
-          borderRadius: '20px',
-          border: '1px solid #bfdbfe',
-          boxShadow: '0 20px 40px rgba(37, 99, 235, 0.16)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '10px',
-          zIndex: 999,
-          animation: 'slideUp 0.25s ease-out',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <div style={{
-              width: '34px',
-              height: '34px',
-              borderRadius: '50%',
-              backgroundColor: '#ecfdf5',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              border: '1px solid #a7f3d0'
-            }}>
-              <CheckCircle2 size={18} color="#059669" />
-            </div>
-            <strong style={{ fontSize: '15px', color: '#0f172a' }}>{notice.title}</strong>
-          </div>
-          <p style={{ fontSize: '13.5px', color: '#475569', lineHeight: '1.5' }}>
-            {notice.message}
-          </p>
-          <div style={{ display: 'flex', gap: '8px', alignSelf: 'flex-end', marginTop: '4px' }}>
-            <button
-              type="button"
-              onClick={() => setNotice(null)}
-              style={{
-                padding: '7px 18px',
-                borderRadius: '9999px',
-                backgroundColor: '#2563eb',
-                color: '#ffffff',
-                fontSize: '13px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                border: 'none',
-                boxShadow: '0 2px 8px rgba(37, 99, 235, 0.25)'
-              }}
-            >
-              Got it
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
