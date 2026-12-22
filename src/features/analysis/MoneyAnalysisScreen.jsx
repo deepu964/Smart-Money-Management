@@ -1,380 +1,180 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { AlertTriangle, Home, Settings, Sliders, TrendingUp, Wallet } from 'lucide-react';
+import PageHeader from '../../components/PageHeader';
+import Button from '../../components/Button';
+import { formatINR } from '../../utils/formatCurrency';
+import { sumFixedExpenses } from '../../utils/budgetCalculator';
 import './Analysis.css';
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  SlidersHorizontal, 
-  Home, 
-  TrendingUp, 
-  Shield, 
-  ShieldCheck, 
-  RotateCw, 
-  Lock, 
-  CheckCircle2, 
-  Wallet, 
-  Settings, 
-  Calendar,
-  Sparkles,
-  ExternalLink
-} from 'lucide-react';
 
-export default function MoneyAnalysisScreen({ 
-  user, 
-  savedPlan, 
-  onAdjustPlan, 
+const SEGMENT_CLASS = {
+  needs: 'seg-needs',
+  savings: 'seg-savings',
+  wants: 'seg-wants',
+  emergency: 'seg-emergency',
+  flex: 'seg-flex',
+};
+
+export default function MoneyAnalysisScreen({
+  user,
+  onboardingData,
+  savedPlan,
+  onAdjustPlan,
+  onCreatePlan,
   onBackToDashboard,
-  onOpenSettings 
+  onOpenSettings,
 }) {
-  const [activeTab, setActiveTab] = useState('analysis');
-  const [actionNotice, setActionNotice] = useState(null);
+  const hasValidPlan = Boolean(savedPlan && savedPlan.income > 0 && savedPlan.categories?.length);
 
-  const income = savedPlan?.income || 30000;
-  const categories = savedPlan?.categories || [];
+  if (!hasValidPlan) {
+    return (
+      <div className="analysis-page">
+        <PageHeader onBack={onBackToDashboard} backLabel="Back to dashboard" user={user} />
+        <main className="analysis-main">
+          <div className="analysis-card" style={{ alignItems: 'center', textAlign: 'center' }}>
+            <h1 className="analysis-title">Budget analysis</h1>
+            <p className="analysis-subtitle">
+              Create and save a monthly budget plan to view your planned allocation breakdown.
+            </p>
+            <Button variant="primary" onClick={onCreatePlan}>
+              Create my plan
+            </Button>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
-  const formatNumber = (num) => new Intl.NumberFormat('en-IN').format(num);
+  const income = savedPlan.income;
+  const fixedTotal =
+    typeof savedPlan.fixedTotal === 'number'
+      ? savedPlan.fixedTotal
+      : sumFixedExpenses(onboardingData?.fixedExpenses || []);
+  const fixedRatioPct = income > 0 ? Math.round((fixedTotal / income) * 100) : 0;
 
-  const needsCat = categories.find((c) => c.id === 'needs') || { amount: Math.round(income * 0.5), pct: 50 };
-  const savingsCat = categories.find((c) => c.id === 'savings') || { amount: Math.round(income * 0.2), pct: 20 };
-  const emergencyCat = categories.find((c) => c.id === 'emergency') || { amount: Math.round(income * 0.1), pct: 10 };
-  const wantsCat = categories.find((c) => c.id === 'wants') || { amount: Math.round(income * 0.15), pct: 15 };
-  const flexCat = categories.find((c) => c.id === 'flex') || { amount: Math.round(income * 0.05), pct: 5 };
+  const savingsAmt = savedPlan.categories.find((c) => c.id === 'savings')?.amount || 0;
+  const emergencyAmt = savedPlan.categories.find((c) => c.id === 'emergency')?.amount || 0;
+  const totalSavingsAndReserve = savingsAmt + emergencyAmt;
+  const totalSavingsPct = income > 0 ? Math.round((totalSavingsAndReserve / income) * 100) : 0;
 
-  const flexiblePct = wantsCat.pct + flexCat.pct;
-
-  const handleInspectSubscriptions = () => {
-    setActionNotice({
-      title: 'Review Non-Essential Tags',
-      message: 'Inspected subscriptions: Fixed digital memberships account for ₹1,000. You have healthy breathing room in your discretionary pool.',
-    });
-  };
-
-  const handleSalaryDayRule = () => {
-    setActionNotice({
-      title: 'Salary-Day Transfer Configured',
-      message: `Set rule: Auto-divert ₹${formatNumber(savingsCat.amount)} (20%) directly into savings on the 1st of every month to pay yourself first!`,
-    });
-  };
-
-  const handleReminderTrigger = () => {
-    setActionNotice({
-      title: 'Life Event Reminder Armed',
-      message: 'We will prompt you to recalculate your 50/30/20 splits if you receive a salary increment or change living rent.',
-    });
-  };
+  const isHighFixedRatio = fixedRatioPct > 55;
+  const hasShortfall = fixedTotal > income;
 
   return (
-    <div className="analysis-page-wrapper">
-      {/* Topbar */}
-      <header className="analysis-topbar">
-        <div className="analysis-topbar-inner">
-          <div className="analysis-nav-left">
-            <button 
-              type="button" 
-              className="btn-icon-back" 
-              onClick={onBackToDashboard}
-              aria-label="Back to dashboard"
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <div className="brand-badge-group">
-              <div className="brand-logo-icon" style={{ width: '34px', height: '34px', fontSize: '18px' }}>
-                <span>₹</span>
-              </div>
-              <div className="analysis-title-group">
-                <span className="analysis-main-title">Money Analysis</span>
-                <span className="analysis-sub-title">Based on your active plan & income</span>
-              </div>
-            </div>
-          </div>
+    <div className="analysis-page">
+      <PageHeader
+        onBack={onBackToDashboard}
+        backLabel="Back to dashboard"
+        user={user}
+        rightContent={
+          <Button variant="secondary" size="sm" onClick={onAdjustPlan}>
+            <Sliders size={15} aria-hidden="true" />
+            <span>Edit plan</span>
+          </Button>
+        }
+      />
 
-          <button 
-            type="button" 
-            className="btn-dash-icon" 
-            title="Adjust Rule"
-            onClick={onAdjustPlan}
-          >
-            <SlidersHorizontal size={18} />
-          </button>
+      <main className="analysis-main">
+        <div className="analysis-header-row">
+          <div>
+            <h1 className="analysis-title">Budget analysis</h1>
+            <p className="analysis-subtitle">
+              Planned budget breakdown based on your saved monthly plan ({savedPlan.ruleName}).
+            </p>
+          </div>
         </div>
-      </header>
 
-      {/* Main Full-Size 2-Column Container */}
-      <main className="analysis-main-container">
-        <div className="analysis-content-grid">
-          
-          {/* Left Column: Monthly Inflow Card, Allocation Metrics & CTAs */}
-          <div className="analysis-left-col">
-            
-            {/* Monthly Inflow Card */}
-            <div className="inflow-summary-card">
-              <div className="inflow-top-row">
-                <span className="inflow-tag-label">MONTHLY INFLOW</span>
-                <div className="balanced-plan-badge">
-                  <ShieldCheck size={14} />
-                  <span>Balanced Plan</span>
-                </div>
-              </div>
+        {hasShortfall && (
+          <div className="analysis-warning" role="alert">
+            <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <span>
+              Your fixed expenses ({formatINR(fixedTotal)}) exceed your monthly income ({formatINR(income)}).
+            </span>
+          </div>
+        )}
 
-              <div className="inflow-big-amount">₹{formatNumber(income)}</div>
+        {!hasShortfall && isHighFixedRatio && (
+          <div className="analysis-warning" role="status">
+            <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
+            <span>
+              Fixed expenses take {fixedRatioPct}% of your monthly income, leaving less room for
+              savings and discretionary spending.
+            </span>
+          </div>
+        )}
 
-              {/* Segmented Progress Bar */}
-              <div className="segmented-flow-bar" style={{ height: '10px' }}>
-                <div className="bar-segment seg-needs" style={{ width: `${needsCat.pct}%` }}></div>
-                <div className="bar-segment seg-savings" style={{ width: `${savingsCat.pct}%` }}></div>
-                <div className="bar-segment seg-emergency" style={{ width: `${emergencyCat.pct}%` }}></div>
-                <div className="bar-segment seg-wants" style={{ width: `${flexiblePct}%` }}></div>
-              </div>
-
-              {/* Legend */}
-              <div className="segmented-legend-row" style={{ color: '#e0e7ff' }}>
-                <span className="legend-item"><span className="legend-dot" style={{ background: '#bfdbfe' }}></span> {needsCat.pct}% Fixed</span>
-                <span className="legend-item"><span className="legend-dot" style={{ background: '#34d399' }}></span> {savingsCat.pct}% Savings</span>
-                <span className="legend-item"><span className="legend-dot" style={{ background: '#c084fc' }}></span> {emergencyCat.pct}% Emergency</span>
-                <span className="legend-item"><span className="legend-dot" style={{ background: '#fde047' }}></span> {flexiblePct}% Flex</span>
-              </div>
-            </div>
-
-            {/* 3 Active Pillars Metrics Card */}
-            <div className="allocation-metrics-card">
-              <div className="metrics-header-row">
-                <h2 className="metrics-section-title">Allocation Metrics</h2>
-                <span className="metrics-active-tag">3 active pillars</span>
-              </div>
-
-              {/* Pillar 1: Fixed Costs */}
-              <div className="metric-pillar-tile">
-                <div className="pillar-top-row">
-                  <div className="pillar-icon-name-group">
-                    <div className="pillar-icon-box alloc-icon-wrap theme-blue">
-                      <Home size={18} strokeWidth={2.2} />
-                    </div>
-                    <div>
-                      <div className="pillar-title">Fixed Costs</div>
-                      <div className="pillar-amount-sub">₹{formatNumber(needsCat.amount)} total commitments</div>
-                    </div>
-                  </div>
-                  <span className="pillar-pct-badge">{needsCat.pct}% of income</span>
-                </div>
-                <div className="pillar-explanation-box">
-                  Your fixed costs take a significant part of your monthly income. Keeping overhead predictable protects your future savings.
-                </div>
-              </div>
-
-              {/* Pillar 2: Planned Savings */}
-              <div className="metric-pillar-tile">
-                <div className="pillar-top-row">
-                  <div className="pillar-icon-name-group">
-                    <div className="pillar-icon-box alloc-icon-wrap theme-emerald">
-                      <TrendingUp size={18} strokeWidth={2.2} />
-                    </div>
-                    <div>
-                      <div className="pillar-title">Planned Savings</div>
-                      <div className="pillar-amount-sub">₹{formatNumber(savingsCat.amount)} / month</div>
-                    </div>
-                  </div>
-                  <span className="pillar-pct-badge">{savingsCat.pct}% of income</span>
-                </div>
-                <div className="pillar-explanation-box">
-                  You are setting aside {savingsCat.pct}% of your income for long-term savings, compound growth, and index funds.
-                </div>
-              </div>
-
-              {/* Pillar 3: Emergency Fund */}
-              <div className="metric-pillar-tile">
-                <div className="pillar-top-row">
-                  <div className="pillar-icon-name-group">
-                    <div className="pillar-icon-box alloc-icon-wrap theme-purple">
-                      <Shield size={18} strokeWidth={2.2} />
-                    </div>
-                    <div>
-                      <div className="pillar-title">Emergency Fund</div>
-                      <div className="pillar-amount-sub">₹{formatNumber(emergencyCat.amount)} planned</div>
-                    </div>
-                  </div>
-                  <span className="pillar-pct-badge">{emergencyCat.pct}% allocation</span>
-                </div>
-                <div className="pillar-explanation-box">
-                  You have a dedicated monthly allocation to build a solid 1-month safety buffer for unexpected medical or personal costs.
-                </div>
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="analysis-actions-row">
-              <button
-                type="button"
-                className="btn-analysis-primary"
-                onClick={onAdjustPlan}
-              >
-                <Calendar size={18} />
-                <span>Adjust Plan Allocations</span>
-              </button>
-
-              <button
-                type="button"
-                className="btn-analysis-secondary"
-                onClick={onBackToDashboard}
-              >
-                Back to Dashboard
-              </button>
-            </div>
-
+        <div className="analysis-metrics">
+          <div className="analysis-stat">
+            <span className="analysis-stat-label">Monthly income</span>
+            <span className="analysis-stat-value">{formatINR(income)}</span>
+            <span className="analysis-stat-note">Planned baseline</span>
           </div>
 
-          {/* Right Column: Tailored Planning Suggestions */}
-          <div className="analysis-right-col">
-            <div className="suggestions-card">
-              <div className="suggestions-header">
-                <div className="zero-stress-pill" style={{ width: 'fit-content', marginBottom: '4px' }}>
-                  <Sparkles size={13} color="#2563eb" />
-                  <span>ACTIONABLE GUIDANCE</span>
-                </div>
-                <h2 className="suggestions-title-row">
-                  <span>Tailored Planning Suggestions</span>
-                </h2>
-                <p className="suggestions-subtitle">
-                  Actionable insights calibrated around your spending personality and commitments.
-                </p>
-              </div>
-
-              {/* Suggestion 1 */}
-              <div className="suggestion-item-card">
-                <div className="suggestion-top-row">
-                  <div className="suggestion-title-group">
-                    <SlidersHorizontal size={18} color="#2563eb" />
-                    <span className="suggestion-title">Review flexible spending</span>
-                  </div>
-                  <span className="priority-tag-pill">PRIORITY 01</span>
-                </div>
-                <p className="suggestion-body-text">
-                  Your fixed costs already take a large part of your income. <strong>You may want to</strong> review non-essential subscriptions or flexible spending to ensure adequate headroom.
-                </p>
-                <span 
-                  className="suggestion-action-link"
-                  onClick={handleInspectSubscriptions}
-                >
-                  <span>Inspect non-essential tags</span>
-                  <ArrowRight size={14} />
-                </span>
-              </div>
-
-              {/* Suggestion 2 */}
-              <div className="suggestion-item-card">
-                <div className="suggestion-top-row">
-                  <div className="suggestion-title-group">
-                    <Lock size={18} color="#2563eb" />
-                    <span className="suggestion-title">Protect your savings first</span>
-                  </div>
-                  <span className="priority-tag-pill">PRIORITY 02</span>
-                </div>
-                <p className="suggestion-body-text">
-                  <strong>Your plan suggests</strong> trying to treat your planned ₹{formatNumber(savingsCat.amount)} savings amount as a non-negotiable monthly transfer on salary day rather than whatever is left at the end of the month.
-                </p>
-                <span 
-                  className="suggestion-action-link"
-                  onClick={handleSalaryDayRule}
-                >
-                  <span>Set up salary day recurring rule</span>
-                  <ArrowRight size={14} />
-                </span>
-              </div>
-
-              {/* Suggestion 3 */}
-              <div className="suggestion-item-card">
-                <div className="suggestion-top-row">
-                  <div className="suggestion-title-group">
-                    <RotateCw size={18} color="#2563eb" />
-                    <span className="suggestion-title">Review when your costs change</span>
-                  </div>
-                  <span className="priority-tag-pill">PRIORITY 03</span>
-                </div>
-                <p className="suggestion-body-text">
-                  <strong>One option is</strong> to re-run your plan whenever your salary, rent, or EMI payments change to keep your monthly allocation balanced and debt-proof.
-                </p>
-                <span 
-                  className="suggestion-action-link"
-                  onClick={handleReminderTrigger}
-                >
-                  <span>Set reminder trigger</span>
-                  <ArrowRight size={14} />
-                </span>
-              </div>
-
-            </div>
+          <div className="analysis-stat">
+            <span className="analysis-stat-label">Fixed expense ratio</span>
+            <span className="analysis-stat-value">{fixedRatioPct}%</span>
+            <span className="analysis-stat-note">{formatINR(fixedTotal)} fixed commitments</span>
           </div>
 
+          <div className="analysis-stat">
+            <span className="analysis-stat-label">Planned savings &amp; reserve</span>
+            <span className="analysis-stat-value">{formatINR(totalSavingsAndReserve)}</span>
+            <span className="analysis-stat-note">{totalSavingsPct}% of monthly income</span>
+          </div>
+        </div>
+
+        <section className="analysis-card" aria-labelledby="analysis-dist-heading">
+          <h2 id="analysis-dist-heading" className="analysis-section-title">
+            Planned budget distribution
+          </h2>
+
+          <div className="analysis-dist-list">
+            {savedPlan.categories.map((cat) => (
+              <div key={cat.id} className="analysis-dist-item">
+                <div className="analysis-dist-top">
+                  <span className="analysis-dist-name">{cat.name}</span>
+                  <span className="analysis-dist-val">
+                    <strong>{formatINR(cat.amount)}</strong> ({cat.pct}%)
+                  </span>
+                </div>
+                <div className="analysis-track" aria-hidden="true">
+                  <div
+                    className={`analysis-fill ${SEGMENT_CLASS[cat.id] || 'seg-custom'}`}
+                    style={{ width: `${Math.min(100, Math.max(0, cat.pct))}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className="analysis-actions">
+          <Button variant="primary" onClick={onAdjustPlan}>
+            Adjust plan
+          </Button>
+          <Button variant="secondary" onClick={onBackToDashboard}>
+            Back to dashboard
+          </Button>
         </div>
       </main>
 
-      {/* Floating Bottom Tab Bar for Mobile Navigation */}
-      <nav className="bottom-tab-bar" aria-label="Mobile Navigation">
-        <div className="tab-nav-item" onClick={onBackToDashboard}>
-          <Home size={20} />
+      <nav className="dash-bottom-nav" aria-label="Primary navigation">
+        <button type="button" className="dash-nav-btn" onClick={onBackToDashboard}>
+          <Home size={18} />
           <span>Home</span>
-        </div>
-
-        <div className="tab-nav-item active">
-          <TrendingUp size={20} />
+        </button>
+        <button type="button" className="dash-nav-btn active">
+          <TrendingUp size={18} />
           <span>Analysis</span>
-        </div>
-
-        <div className="tab-nav-item" onClick={onAdjustPlan}>
-          <Wallet size={20} />
+        </button>
+        <button type="button" className="dash-nav-btn" onClick={onAdjustPlan}>
+          <Wallet size={18} />
           <span>Plan</span>
-        </div>
-
-        <div className="tab-nav-item" onClick={onOpenSettings}>
-          <Settings size={20} />
+        </button>
+        <button type="button" className="dash-nav-btn" onClick={onOpenSettings}>
+          <Settings size={18} />
           <span>Settings</span>
-        </div>
+        </button>
       </nav>
-
-      {/* Actionable Feedback Toast */}
-      {actionNotice && (
-        <div style={{
-          position: 'fixed',
-          bottom: '80px',
-          right: '24px',
-          maxWidth: '400px',
-          backgroundColor: '#ffffff',
-          color: '#0f172a',
-          padding: '18px 20px',
-          borderRadius: '20px',
-          border: '1px solid #bfdbfe',
-          boxShadow: '0 20px 40px rgba(37, 99, 235, 0.16)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-          zIndex: 999,
-          animation: 'slideUp 0.25s ease-out',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CheckCircle2 size={18} color="#059669" />
-            <strong style={{ fontSize: '14.5px' }}>{actionNotice.title}</strong>
-          </div>
-          <p style={{ fontSize: '13px', color: '#475569', lineHeight: '1.45' }}>
-            {actionNotice.message}
-          </p>
-          <button
-            type="button"
-            onClick={() => setActionNotice(null)}
-            style={{
-              alignSelf: 'flex-end',
-              padding: '6px 14px',
-              borderRadius: '9999px',
-              backgroundColor: '#2563eb',
-              color: '#ffffff',
-              fontSize: '12px',
-              fontWeight: 700,
-              cursor: 'pointer',
-              border: 'none',
-              marginTop: '4px'
-            }}
-          >
-            Acknowledge
-          </button>
-        </div>
-      )}
     </div>
   );
 }

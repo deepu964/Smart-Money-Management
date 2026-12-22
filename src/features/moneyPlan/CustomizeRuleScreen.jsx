@@ -1,597 +1,331 @@
 import React, { useState } from 'react';
+import { AlertTriangle, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import PageHeader from '../../components/PageHeader';
+import Button from '../../components/Button';
+import FormField from '../../components/FormField';
+import { formatINR } from '../../utils/formatCurrency';
+import {
+  allocateCategoriesFromPercentages,
+  sumFixedExpenses,
+  validateBudgetPlan,
+} from '../../utils/budgetCalculator';
 import './MoneyPlan.css';
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  RotateCcw, 
-  Plus, 
-  Sparkles, 
-  Home, 
-  TrendingUp, 
-  Coffee, 
-  Shield, 
-  MoreHorizontal, 
-  CheckCircle2, 
-  AlertTriangle,
-  Edit3,
-  Sliders,
-  Trash2,
-  Check,
-  X,
-  Wallet,
-  Info
-} from 'lucide-react';
 
-export default function CustomizeRuleScreen({ 
-  onboardingData, 
-  onSaveRule, 
-  onBack 
+const SEGMENT_CLASS = {
+  needs: 'seg-needs',
+  savings: 'seg-savings',
+  wants: 'seg-wants',
+  emergency: 'seg-emergency',
+  flex: 'seg-flex',
+};
+
+function buildInitialCategories(savedPlan, suggestedPlan, income) {
+  const source =
+    savedPlan && savedPlan.income === income && savedPlan.categories?.length
+      ? savedPlan.categories
+      : suggestedPlan?.categories || [];
+
+  return source.map((c) => ({
+    id: c.id,
+    name: c.name,
+    pct: Number(c.pct) || 0,
+    amount: Number(c.amount) || 0,
+  }));
+}
+
+export default function CustomizeRuleScreen({
+  onboardingData,
+  savedPlan,
+  suggestedPlan,
+  onSaveRule,
+  onBack,
 }) {
-  const income = onboardingData?.monthlyIncome || 30000;
-  const fixedCosts = onboardingData?.fixedExpenses?.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0) || 16000;
+  const income = onboardingData?.monthlyIncome || savedPlan?.income || 0;
+  const fixedTotal = sumFixedExpenses(onboardingData?.fixedExpenses || []);
 
-  const [ruleName, setRuleName] = useState('My Balanced Rule');
-  const [categories, setCategories] = useState([
-    { id: 'needs', name: 'Needs & Essentials', sub: `Covers fixed ₹${new Intl.NumberFormat('en-IN').format(fixedCosts)} costs + essentials`, pct: 50, icon: Home, theme: 'theme-blue' },
-    { id: 'emergency', name: 'Emergency Fund', sub: '1-month buffer safety target', pct: 10, icon: Shield, theme: 'theme-purple', badge: 'Priority' },
-    { id: 'savings', name: 'Savings & Wealth', sub: 'Index funds & compounding', pct: 20, icon: TrendingUp, theme: 'theme-emerald' },
-    { id: 'wants', name: 'Wants & Leisure', sub: 'Guilt-free personal spending', pct: 15, icon: Coffee, theme: 'theme-amber' },
-    { id: 'flex', name: 'Other & Buffer', sub: 'Rollover safety margin', pct: 5, icon: MoreHorizontal, theme: 'theme-cyan' },
-  ]);
-
-  // Modal / form for adding a custom category
-  const [showAddCategoryModal, setShowAddCategoryModal] = useState(false);
+  const [ruleName, setRuleName] = useState(
+    () => savedPlan?.ruleName || 'My Monthly Plan',
+  );
+  const [categories, setCategories] = useState(() =>
+    allocateCategoriesFromPercentages(
+      income,
+      buildInitialCategories(savedPlan, suggestedPlan, income),
+    ),
+  );
+  const [showAddForm, setShowAddForm] = useState(false);
   const [newCatName, setNewCatName] = useState('');
   const [newCatPct, setNewCatPct] = useState('5');
+  const [formError, setFormError] = useState('');
 
-  // Inline editing for category names
-  const [editingCatId, setEditingCatId] = useState(null);
-  const [editingCatName, setEditingCatName] = useState('');
+  const totalPct = Number(
+    categories.reduce((sum, c) => sum + (Number(c.pct) || 0), 0).toFixed(1),
+  );
+  const totalAllocated = categories.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+  const unallocated = Math.round((income - totalAllocated) * 100) / 100;
 
-  const totalPct = categories.reduce((sum, c) => sum + Number(c.pct), 0);
-  const totalAllocatedAmount = Math.round((totalPct / 100) * income);
-  const formatNumber = (num) => new Intl.NumberFormat('en-IN').format(num);
+  const validation = validateBudgetPlan({ income, fixedTotal, categories });
 
-  const handlePctChange = (id, newPct) => {
-    const clamped = Math.max(0, Math.min(100, parseInt(newPct, 10) || 0));
-    setCategories((prev) =>
-      prev.map((cat) => (cat.id === id ? { ...cat, pct: clamped } : cat))
-    );
+  const updateCategoriesWithAmounts = (nextCats) => {
+    setCategories(allocateCategoriesFromPercentages(income, nextCats));
+    if (formError) setFormError('');
   };
 
-  const handleStep = (id, delta) => {
-    setCategories((prev) =>
-      prev.map((cat) => (cat.id === id ? { ...cat, pct: Math.max(0, Math.min(100, cat.pct + delta)) } : cat))
+  const handlePctChange = (id, raw) => {
+    const cleaned = String(raw).trim();
+    if (cleaned === '') {
+      updateCategoriesWithAmounts(
+        categories.map((c) => (c.id === id ? { ...c, pct: 0 } : c)),
+      );
+      return;
+    }
+    const num = Number(cleaned);
+    if (!Number.isFinite(num) || num < 0 || num > 100) return;
+    updateCategoriesWithAmounts(
+      categories.map((c) => (c.id === id ? { ...c, pct: num } : c)),
     );
   };
 
   const handleDeleteCategory = (id) => {
     if (categories.length <= 1) {
-      alert('You must keep at least one category in your rule.');
+      setFormError('Keep at least one category in your budget.');
       return;
     }
-    setCategories((prev) => prev.filter((cat) => cat.id !== id));
+    updateCategoriesWithAmounts(categories.filter((c) => c.id !== id));
   };
 
-  const startEditingCat = (cat) => {
-    setEditingCatId(cat.id);
-    setEditingCatName(cat.name);
-  };
+  const handleAddCategory = () => {
+    if (!newCatName.trim()) {
+      setFormError('Enter a name for the new category.');
+      return;
+    }
+    const pctNum = Number(newCatPct);
+    if (!Number.isFinite(pctNum) || pctNum <= 0 || pctNum > 100) {
+      setFormError('Enter a percentage between 1 and 100.');
+      return;
+    }
 
-  const saveEditingCat = (id) => {
-    if (!editingCatName.trim()) return;
-    setCategories((prev) =>
-      prev.map((cat) => (cat.id === id ? { ...cat, name: editingCatName.trim() } : cat))
-    );
-    setEditingCatId(null);
-  };
-
-  const handleAddCategory = (e) => {
-    e.preventDefault();
-    if (!newCatName.trim()) return;
-    const parsedPct = Math.max(1, Math.min(50, parseInt(newCatPct, 10) || 5));
-    const newId = `custom-${Date.now()}`;
-
-    setCategories((prev) => [
-      ...prev,
+    updateCategoriesWithAmounts([
+      ...categories,
       {
-        id: newId,
+        id: `custom-${Date.now()}`,
         name: newCatName.trim(),
-        sub: 'Custom Goal Bucket',
-        pct: parsedPct,
-        icon: Wallet,
-        theme: 'theme-cyan',
+        pct: pctNum,
+        amount: 0,
       },
     ]);
-
     setNewCatName('');
     setNewCatPct('5');
-    setShowAddCategoryModal(false);
+    setShowAddForm(false);
+    setFormError('');
   };
 
-  const handleReset503020 = () => {
-    setCategories([
-      { id: 'needs', name: 'Needs & Essentials', sub: `Covers fixed ₹${formatNumber(fixedCosts)} costs + essentials`, pct: 50, icon: Home, theme: 'theme-blue' },
-      { id: 'emergency', name: 'Emergency Fund', sub: '1-month buffer safety target', pct: 10, icon: Shield, theme: 'theme-purple', badge: 'Priority' },
-      { id: 'savings', name: 'Savings & Wealth', sub: 'Index funds & compounding', pct: 20, icon: TrendingUp, theme: 'theme-emerald' },
-      { id: 'wants', name: 'Wants & Leisure', sub: 'Guilt-free personal spending', pct: 15, icon: Coffee, theme: 'theme-amber' },
-      { id: 'flex', name: 'Other & Buffer', sub: 'Rollover safety margin', pct: 5, icon: MoreHorizontal, theme: 'theme-cyan' },
-    ]);
+  const handleResetToSuggested = () => {
+    const base = suggestedPlan?.categories || [];
+    setCategories(
+      allocateCategoriesFromPercentages(
+        income,
+        base.map((c) => ({ id: c.id, name: c.name, pct: c.pct, amount: c.amount })),
+      ),
+    );
+    setFormError('');
   };
 
-  const handleSmartRebalance = () => {
-    // Automatically rebalances proportionately to 100%
-    if (totalPct === 0) {
-      handleReset503020();
+  const handleRebalance = () => {
+    if (totalPct <= 0) {
+      handleResetToSuggested();
       return;
     }
     const factor = 100 / totalPct;
-    let accumulated = 0;
-    const rebalanced = categories.map((cat, idx) => {
+    let running = 0;
+    const scaled = categories.map((c, idx) => {
       if (idx === categories.length - 1) {
-        return { ...cat, pct: Math.max(0, 100 - accumulated) };
+        return { ...c, pct: Number(Math.max(0, 100 - running).toFixed(1)) };
       }
-      const adjusted = Math.round(cat.pct * factor);
-      accumulated += adjusted;
-      return { ...cat, pct: adjusted };
+      const nextPct = Number((c.pct * factor).toFixed(1));
+      running += nextPct;
+      return { ...c, pct: nextPct };
     });
-    setCategories(rebalanced);
+    updateCategoriesWithAmounts(scaled);
   };
 
-  const isBalanced = totalPct === 100;
-
   const handleSave = () => {
+    if (!validation.isValid) {
+      setFormError(validation.error);
+      return;
+    }
     onSaveRule({
-      ruleName,
-      categories: categories.map((cat) => ({
-        ...cat,
-        amount: Math.round((cat.pct / 100) * income),
-      })),
-      totalPct,
+      ruleName: ruleName.trim() || 'My Monthly Plan',
       income,
+      fixedTotal,
+      categories,
+      totalPct,
     });
   };
 
   return (
-    <div className="plan-page-wrapper">
-      {/* Topbar */}
-      <header className="plan-topbar">
-        <div className="plan-topbar-inner">
-          <div className="plan-nav-left">
-            <button 
-              type="button" 
-              className="btn-icon-back" 
-              onClick={onBack}
-              aria-label="Go back"
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <div className="brand-badge-group">
-              <div className="brand-logo-icon" style={{ width: '34px', height: '34px', fontSize: '18px' }}>
-                <span>₹</span>
-              </div>
-              <div className="plan-screen-title-group">
-                <span className="plan-screen-title">Customize Rule</span>
-                <span className="plan-screen-sub">CUSTOM RULE BUILDER</span>
-              </div>
+    <div className="plan-page">
+      <PageHeader onBack={onBack} backLabel="Cancel" />
+
+      <main className="plan-main">
+        <div className="plan-card">
+          <div className="plan-header">
+            <h1 className="plan-title">Customize your plan</h1>
+            <p className="plan-subtitle">
+              Adjust category percentages for your {formatINR(income)} monthly income.
+            </p>
+          </div>
+
+          <FormField
+            id="plan-rule-name"
+            label="Plan name"
+            value={ruleName}
+            onChange={(e) => setRuleName(e.target.value)}
+            placeholder="My Monthly Plan"
+          />
+
+          <div className="plan-summary-grid">
+            <div className="plan-stat">
+              <span className="plan-stat-label">Allocated ({totalPct}%)</span>
+              <span className="plan-stat-value">{formatINR(totalAllocated)}</span>
+            </div>
+            <div className="plan-stat">
+              <span className="plan-stat-label">
+                {unallocated < 0 ? 'Over-allocated' : 'Unallocated'}
+              </span>
+              <span className="plan-stat-value">{formatINR(Math.abs(unallocated))}</span>
+            </div>
+            <div className="plan-stat">
+              <span className="plan-stat-label">Minimum Needs (fixed)</span>
+              <span className="plan-stat-value">{formatINR(fixedTotal)}</span>
             </div>
           </div>
 
-          <div className="encrypted-badge">
-            <Sliders size={14} className="encrypted-icon" />
-            <span>Fully Flexible</span>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Container */}
-      <main className="plan-main-container">
-        <div className="plan-card-container">
-          
-          <div className="plan-split-layout">
-            
-            {/* Left Column: Heading, Total Balance Card, Rule Name, Actions */}
-            <div className="plan-info-col">
-              <div className="plan-heading-group">
-                <div className="zero-stress-pill" style={{ width: 'fit-content', marginBottom: '4px' }}>
-                  <Sliders size={13} color="#2563eb" />
-                  <span>CUSTOM FRAMEWORK</span>
-                </div>
-                <h1 className="plan-heading">Make this plan yours</h1>
-                <p className="plan-subheading">
-                  Change the percentages or amounts below. You are in total control of your money rules.
-                </p>
-              </div>
-
-              {/* Total Balance Status Card */}
-              <div className="monthly-allocation-banner">
-                <div className="allocation-top-row">
-                  <div>
-                    <span className="alloc-banner-label">TOTAL MONTHLY INCOME</span>
-                    <div className="alloc-banner-big-amount">₹{formatNumber(income)}</div>
-                  </div>
-                  <span className={`assigned-badge ${isBalanced ? '' : 'warning'}`} style={{
-                    background: isBalanced ? '#ecfdf5' : '#fffbeb',
-                    borderColor: isBalanced ? '#a7f3d0' : '#fde68a',
-                    color: isBalanced ? '#059669' : '#d97706',
-                  }}>
-                    {isBalanced ? '100% Allocated' : `${totalPct}% Allocated`}
-                  </span>
-                </div>
-
-                {/* Dynamic Flow Bar reflecting current slider values */}
-                <div className="segmented-flow-bar" style={{ height: '11px' }}>
-                  {categories.map((c) => (
-                    <div 
-                      key={c.id}
-                      className={`bar-segment seg-${c.id}`}
-                      style={{ width: `${c.pct}%` }}
-                      title={`${c.name}: ${c.pct}%`}
-                    ></div>
-                  ))}
-                </div>
-
-                <div className="committed-footer-row">
-                  <span>₹{formatNumber(totalAllocatedAmount)} of ₹{formatNumber(income)} planned</span>
-                  <span>{isBalanced ? '• Fully balanced' : totalPct < 100 ? `• ₹${formatNumber(income - totalAllocatedAmount)} unallocated` : `• Overallocated`}</span>
-                </div>
-              </div>
-
-              {/* Rule Name Editor */}
-              <div className="rule-name-card">
-                <div className="rule-name-left">
-                  <div className="rule-name-icon">
-                    <Edit3 size={18} />
-                  </div>
-                  <div>
-                    <div style={{ fontSize: '11px', fontWeight: 800, color: '#64748b' }}>RULE NAME</div>
-                    <input 
-                      type="text" 
-                      className="rule-name-input"
-                      value={ruleName}
-                      onChange={(e) => setRuleName(e.target.value)}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Adjustment Tools */}
-              <div className="custom-tools-row">
-                <button type="button" className="btn-tool-chip" onClick={handleReset503020}>
-                  <RotateCcw size={14} />
-                  <span>Reset to 50/30/20</span>
-                </button>
-                <button type="button" className="btn-tool-chip" onClick={handleSmartRebalance}>
-                  <Sparkles size={14} color="#2563eb" />
-                  <span>Smart Rebalance to 100%</span>
-                </button>
-              </div>
-
-              {/* Balance Alert Banner */}
-              <div className={`balance-status-alert ${isBalanced ? 'balanced' : 'warning'}`}>
-                {isBalanced ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
-                <span>
-                  {isBalanced 
-                    ? `Plan is 100% balanced. Ready to save. All ₹${formatNumber(income)} has been purposefully designated.` 
-                    : totalPct < 100 
-                    ? `You have ${100 - totalPct}% (₹${formatNumber(income - totalAllocatedAmount)}) unallocated. Click Smart Rebalance or increase sliders.` 
-                    : `Overallocated by ${totalPct - 100}%. Please lower sliders to reach 100%.`}
-                </span>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="plan-actions-group">
-                <button
-                  id="btn-save-custom-rule"
-                  type="button"
-                  className="onboarding-action-cta"
-                  disabled={!isBalanced}
-                  style={{ opacity: isBalanced ? 1 : 0.6 }}
-                  onClick={handleSave}
-                >
-                  <span>Save as My Rule</span>
-                  <ArrowRight size={18} strokeWidth={2.4} />
-                </button>
-
-                <button
-                  type="button"
-                  className="btn-secondary-plan"
-                  onClick={onBack}
-                >
-                  Discard Changes
-                </button>
-              </div>
-            </div>
-
-            {/* Right Column: Interactive Sliders List with Edit & Delete */}
-            <div className="plan-input-col">
-              
-              {/* Guidance Hint */}
-              <div style={{
-                background: '#eff6ff',
-                border: '1px solid #bfdbfe',
-                borderRadius: '14px',
-                padding: '12px 14px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '10px',
-                fontSize: '12.5px',
-                color: '#1e3a8a'
-              }}>
-                <Info size={16} color="#2563eb" style={{ flexShrink: 0 }} />
-                <span>
-                  <strong>Full Editing Power:</strong> Rename categories, adjust sliders, delete categories you don't want, or add custom buckets below.
-                </span>
-              </div>
-
-              {categories.map((cat) => {
-                const IconComp = cat.icon || Wallet;
-                const catAmount = Math.round((cat.pct / 100) * income);
-                const isEditingThis = editingCatId === cat.id;
-
-                return (
-                  <div key={cat.id} className="custom-slider-card">
-                    <div className="slider-card-header">
-                      <div className="slider-info-left" style={{ flex: 1 }}>
-                        <div className={`alloc-icon-wrap ${cat.theme || 'theme-blue'}`} style={{ width: '38px', height: '38px' }}>
-                          <IconComp size={18} strokeWidth={2.2} />
-                        </div>
-                        <div style={{ flex: 1 }}>
-                          {isEditingThis ? (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <input
-                                type="text"
-                                value={editingCatName}
-                                onChange={(e) => setEditingCatName(e.target.value)}
-                                style={{
-                                  height: '32px',
-                                  borderRadius: '6px',
-                                  border: '1.5px solid #2563eb',
-                                  padding: '0 8px',
-                                  fontSize: '13px',
-                                  fontWeight: 600,
-                                  outline: 'none',
-                                  flex: 1
-                                }}
-                              />
-                              <button
-                                type="button"
-                                onClick={() => saveEditingCat(cat.id)}
-                                style={{
-                                  width: '32px',
-                                  height: '32px',
-                                  borderRadius: '6px',
-                                  background: '#10b981',
-                                  color: '#ffffff',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  border: 'none',
-                                  cursor: 'pointer'
-                                }}
-                                title="Save"
-                              >
-                                <Check size={14} />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditingCatId(null)}
-                                style={{
-                                  width: '32px',
-                                  height: '32px',
-                                  borderRadius: '6px',
-                                  background: '#e2e8f0',
-                                  color: '#475569',
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  border: 'none',
-                                  cursor: 'pointer'
-                                }}
-                                title="Cancel"
-                              >
-                                <X size={14} />
-                              </button>
-                            </div>
-                          ) : (
-                            <div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <strong style={{ fontSize: '14.5px', color: '#0f172a' }}>{cat.name}</strong>
-                                {cat.badge && (
-                                  <span className="priority-target-pill">{cat.badge}</span>
-                                )}
-                              </div>
-                              <span style={{ fontSize: '11.5px', color: '#64748b' }}>{cat.sub}</span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        {/* Action Buttons: Rename & Delete */}
-                        {!isEditingThis && (
-                          <div style={{ display: 'flex', gap: '4px' }}>
-                            <button
-                              type="button"
-                              onClick={() => startEditingCat(cat)}
-                              title="Rename Category"
-                              style={{
-                                width: '28px',
-                                height: '28px',
-                                borderRadius: '6px',
-                                background: '#eff6ff',
-                                color: '#2563eb',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                border: '1px solid #dbeafe',
-                                cursor: 'pointer'
-                              }}
-                            >
-                              <Edit3 size={13} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteCategory(cat.id)}
-                              title="Delete Category"
-                              style={{
-                                width: '28px',
-                                height: '28px',
-                                borderRadius: '6px',
-                                background: '#fef2f2',
-                                color: '#ef4444',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                border: '1px solid #fecaca',
-                                cursor: 'pointer'
-                              }}
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          </div>
-                        )}
-
-                        <div style={{ textAlign: 'right', minWidth: '70px' }}>
-                          <div style={{ fontSize: '16px', fontWeight: 800, color: '#0f172a' }}>₹{formatNumber(catAmount)}</div>
-                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#2563eb' }}>{cat.pct}%</div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Stepper buttons + Range Slider */}
-                    <div className="slider-controls-row">
-                      <button 
-                        type="button" 
-                        className="btn-stepper-round"
-                        onClick={() => handleStep(cat.id, -1)}
-                        title="Decrease 1%"
-                      >
-                        −
-                      </button>
-
-                      <input
-                        type="range"
-                        className="range-slider-input"
-                        min="0"
-                        max="80"
-                        value={cat.pct}
-                        onChange={(e) => handlePctChange(cat.id, e.target.value)}
-                      />
-
-                      <button 
-                        type="button" 
-                        className="btn-stepper-round"
-                        onClick={() => handleStep(cat.id, 1)}
-                        title="Increase 1%"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Add Custom Category Button */}
-              <button
-                type="button"
-                className="btn-add-expense"
-                onClick={() => setShowAddCategoryModal(true)}
-              >
-                <Plus size={18} />
-                <span>Add Custom Allocation Bucket</span>
-              </button>
-
-              {/* Add Custom Category Modal / Inline Box */}
-              {showAddCategoryModal && (
-                <div style={{
-                  backgroundColor: '#eff6ff',
-                  border: '1.5px solid #bfdbfe',
-                  borderRadius: '16px',
-                  padding: '16px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                  animation: 'fadeIn 0.2s ease'
-                }}>
-                  <strong style={{ fontSize: '13.5px', color: '#1e3a8a' }}>Add Custom Allocation Category</strong>
-                  <input
-                    type="text"
-                    placeholder="Category Name (e.g. Travel, Crypto, Kids Education)"
-                    value={newCatName}
-                    onChange={(e) => setNewCatName(e.target.value)}
-                    style={{
-                      height: '40px',
-                      borderRadius: '10px',
-                      border: '1px solid #bfdbfe',
-                      padding: '0 12px',
-                      fontSize: '13.5px',
-                      outline: 'none',
-                      backgroundColor: '#ffffff'
-                    }}
-                  />
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '13px', color: '#475569', fontWeight: 600 }}>Allocation Percentage:</span>
-                    <input
-                      type="number"
-                      min="1"
-                      max="50"
-                      value={newCatPct}
-                      onChange={(e) => setNewCatPct(e.target.value)}
-                      style={{
-                        width: '70px',
-                        height: '36px',
-                        borderRadius: '8px',
-                        border: '1px solid #bfdbfe',
-                        padding: '0 8px',
-                        fontSize: '13.5px',
-                        outline: 'none',
-                        backgroundColor: '#ffffff',
-                        textAlign: 'center'
-                      }}
-                    />
-                    <span style={{ fontSize: '14px', fontWeight: 700, color: '#2563eb' }}>%</span>
-                  </div>
-                  <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', marginTop: '4px' }}>
-                    <button
-                      type="button"
-                      onClick={() => setShowAddCategoryModal(false)}
-                      style={{
-                        padding: '6px 14px',
-                        borderRadius: '8px',
-                        background: '#e2e8f0',
-                        fontSize: '12.5px',
-                        fontWeight: 600,
-                        color: '#475569',
-                        border: 'none',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleAddCategory}
-                      style={{
-                        padding: '6px 16px',
-                        borderRadius: '8px',
-                        background: '#2563eb',
-                        color: '#ffffff',
-                        fontSize: '12.5px',
-                        fontWeight: 700,
-                        border: 'none',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      Add Bucket
-                    </button>
-                  </div>
-                </div>
+          <div className="customize-toolbar">
+            <div className="customize-tools">
+              <Button variant="secondary" size="sm" onClick={handleResetToSuggested}>
+                <RotateCcw size={14} aria-hidden="true" />
+                <span>Reset to suggested</span>
+              </Button>
+              {totalPct !== 100 && (
+                <Button variant="secondary" size="sm" onClick={handleRebalance}>
+                  Rebalance to 100%
+                </Button>
               )}
             </div>
-
           </div>
 
+          {(formError || !validation.isValid) && (
+            <div className="plan-alert error" role="alert">
+              <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: '2px' }} />
+              <span>{formError || validation.error}</span>
+            </div>
+          )}
+
+          <div className="plan-category-list">
+            {categories.map((cat) => (
+              <div key={cat.id} className="customize-row">
+                <div className="customize-row-top">
+                  <div className="plan-category-left">
+                    <span
+                      className={`plan-dot ${SEGMENT_CLASS[cat.id] || 'seg-custom'}`}
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <div className="plan-category-name">{cat.name}</div>
+                      {cat.id === 'needs' && fixedTotal > 0 && (
+                        <div className="plan-category-sub">
+                          Must cover at least {formatINR(fixedTotal)} in fixed expenses
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="plan-category-right">
+                    <span className="plan-category-amount">{formatINR(cat.amount)}</span>
+                    <button
+                      type="button"
+                      className="customize-icon-btn danger"
+                      onClick={() => handleDeleteCategory(cat.id)}
+                      aria-label={`Remove ${cat.name}`}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="customize-controls">
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    className="customize-slider"
+                    aria-label={`${cat.name} percentage slider`}
+                    value={cat.pct}
+                    onChange={(e) => handlePctChange(cat.id, e.target.value)}
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    className="customize-pct-input"
+                    aria-label={`${cat.name} percentage`}
+                    value={cat.pct}
+                    onChange={(e) => handlePctChange(cat.id, e.target.value)}
+                  />
+                  <span className="plan-category-pct">%</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {showAddForm ? (
+            <div className="customize-add-panel">
+              <FormField
+                id="custom-cat-name"
+                label="Category name"
+                placeholder="e.g. Travel Fund"
+                value={newCatName}
+                onChange={(e) => setNewCatName(e.target.value)}
+              />
+              <FormField
+                id="custom-cat-pct"
+                label="Percentage (%)"
+                type="number"
+                min="1"
+                max="100"
+                value={newCatPct}
+                onChange={(e) => setNewCatPct(e.target.value)}
+              />
+              <div className="add-expense-actions">
+                <Button variant="secondary" size="sm" onClick={() => setShowAddForm(false)}>
+                  Cancel
+                </Button>
+                <Button variant="primary" size="sm" onClick={handleAddCategory}>
+                  Add category
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button variant="secondary" onClick={() => setShowAddForm(true)}>
+              <Plus size={16} aria-hidden="true" />
+              <span>Add category</span>
+            </Button>
+          )}
+
+          <div className="plan-actions">
+            <Button variant="secondary" onClick={onBack}>
+              Cancel
+            </Button>
+            <Button
+              id="btn-save-custom-rule"
+              variant="primary"
+              disabled={!validation.isValid}
+              onClick={handleSave}
+            >
+              Save changes
+            </Button>
+          </div>
         </div>
       </main>
     </div>
