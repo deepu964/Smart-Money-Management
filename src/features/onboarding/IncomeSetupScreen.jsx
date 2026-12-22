@@ -1,247 +1,137 @@
 import React, { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import PageHeader from '../../components/PageHeader';
+import StepIndicator from '../../components/StepIndicator';
+import Button from '../../components/Button';
+import { formatINR, formatNumber } from '../../utils/formatCurrency';
 import './Onboarding.css';
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  Lightbulb, 
-  TrendingUp, 
-  Wallet,
-  ShieldCheck,
-  Calendar,
-  Sparkles,
-  CheckCircle
-} from 'lucide-react';
 
-export default function IncomeSetupScreen({ 
-  initialIncome = 30000, 
+const EXAMPLE_AMOUNTS = [25000, 35000, 50000, 75000];
+const PAY_FREQUENCIES = ['Monthly', 'Bi-weekly', 'Weekly'];
+
+export default function IncomeSetupScreen({
+  initialIncome = 30000,
   initialFrequency = 'Monthly',
   user,
-  onContinue, 
-  onBack 
+  onContinue,
+  onBack,
 }) {
-  const [income, setIncome] = useState(initialIncome);
+  const [incomeInput, setIncomeInput] = useState(
+    initialIncome > 0 ? formatNumber(initialIncome) : '',
+  );
   const [payFrequency, setPayFrequency] = useState(initialFrequency);
+  const [error, setError] = useState('');
 
-  // Daily spending allowance calculation & annual projection
-  const dailyAllowance = Math.round(income / 30);
-  const annualIncome = income * 12;
-
-  const formatNumber = (num) => {
-    return new Intl.NumberFormat('en-IN').format(num);
+  const parseIncome = (raw) => {
+    const cleaned = raw.replace(/,/g, '').trim();
+    if (!cleaned || !/^-?\d+(\.\d+)?$/.test(cleaned)) return Number.NaN;
+    return Number(cleaned);
   };
+
+  const numericIncome = parseIncome(incomeInput);
 
   const handleIncomeChange = (e) => {
-    const rawVal = e.target.value.replace(/[^0-9]/g, '');
-    const num = parseInt(rawVal, 10);
-    setIncome(isNaN(num) ? 0 : num);
+    const raw = e.target.value;
+    setIncomeInput(raw);
+    if (error) setError('');
   };
 
-  const adjustIncome = (delta) => {
-    setIncome((prev) => Math.max(0, prev + delta));
+  const handleSelectExample = (amount) => {
+    setIncomeInput(formatNumber(amount));
+    if (error) setError('');
   };
 
-  const handleNext = () => {
-    if (income <= 0) {
-      alert('Please enter a valid monthly take-home income.');
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!Number.isFinite(numericIncome) || numericIncome <= 0) {
+      setError('Enter a valid monthly income greater than ₹0.');
       return;
     }
-    onContinue({ income, payFrequency });
+    setError('');
+    onContinue({ income: Math.round(numericIncome), payFrequency });
   };
 
   return (
-    <div className="onboarding-page-wrapper">
-      {/* Topbar */}
-      <header className="onboarding-topbar">
-        <div className="site-container onboarding-topbar-inner">
-          <div className="onboarding-nav-left">
-            <button 
-              type="button" 
-              className="btn-icon-back" 
-              onClick={onBack}
-              aria-label="Go back"
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <div className="brand-badge-group">
-              <div className="brand-logo-icon" style={{ width: '34px', height: '34px', fontSize: '18px' }}>
-                <span>₹</span>
-              </div>
-              <span className="onboarding-screen-title">Income Setup</span>
+    <div className="onboarding-page">
+      <PageHeader onBack={onBack} backLabel="Back" user={user} />
+
+      <main className="onboarding-main">
+        <form className="onboarding-card" onSubmit={handleSubmit} noValidate>
+          <StepIndicator currentStep={1} totalSteps={3} />
+
+          <div className="onboarding-header">
+            <h1 className="onboarding-title">Monthly income</h1>
+            <p className="onboarding-subtitle">How much do you earn each month?</p>
+          </div>
+
+          <div className="income-box">
+            <label htmlFor="income-input" className="income-label">
+              Take-home amount (₹)
+            </label>
+            <div className={`income-input-wrap ${error ? 'has-error' : ''}`}>
+              <span className="income-currency" aria-hidden="true">₹</span>
+              <input
+                id="income-input"
+                type="text"
+                inputMode="numeric"
+                className="income-field"
+                placeholder="0"
+                value={incomeInput}
+                onChange={handleIncomeChange}
+                aria-invalid={error ? 'true' : undefined}
+                aria-describedby={error ? 'income-error' : undefined}
+              />
+            </div>
+            {error && (
+              <span id="income-error" className="v12-field-error" role="alert">
+                {error}
+              </span>
+            )}
+          </div>
+
+          <div className="examples-row">
+            <span className="examples-label">Example amounts</span>
+            <div className="chips-row">
+              {EXAMPLE_AMOUNTS.map((amount) => (
+                <button
+                  key={amount}
+                  type="button"
+                  className={`choice-chip ${numericIncome === amount ? 'active' : ''}`}
+                  onClick={() => handleSelectExample(amount)}
+                >
+                  {formatINR(amount)}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="onboarding-user-avatar" title={user?.name || 'User'}>
-            {(user?.name ? user.name.charAt(0).toUpperCase() : 'D')}
-          </div>
-        </div>
-      </header>
-
-      {/* Main Full-Size Responsive Container */}
-      <main className="onboarding-main-container">
-        <div className="onboarding-card-container">
-          
-          {/* Stepper Header spanning top */}
-          <div className="stepper-header-row">
-            <div className="stepper-text-row">
-              <span className="stepper-label">ONBOARDING SETUP</span>
-              <span className="stepper-progress-text">Step 1 of 3 (33% Completed)</span>
-            </div>
-            <div className="stepper-progress-track">
-              <div className="stepper-progress-fill" style={{ width: '33.3%' }}></div>
+          <div className="frequency-group">
+            <span className="income-label">Pay frequency</span>
+            <div className="frequency-options" role="group" aria-label="Pay frequency">
+              {PAY_FREQUENCIES.map((freq) => (
+                <button
+                  key={freq}
+                  type="button"
+                  className={`freq-option ${payFrequency === freq ? 'active' : ''}`}
+                  aria-pressed={payFrequency === freq}
+                  onClick={() => setPayFrequency(freq)}
+                >
+                  {freq}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* 2-Column Responsive Split Layout */}
-          <div className="onboarding-split-layout">
-            
-            {/* Left Column: Context, Insights & Guidance */}
-            <div className="onboarding-info-col">
-              <div className="onboarding-heading-group">
-                <div className="zero-stress-pill" style={{ width: 'fit-content', marginBottom: '4px' }}>
-                  <Sparkles size={13} color="#2563eb" />
-                  <span>STEP 1: INCOME BLUEPRINT</span>
-                </div>
-                <h1 className="onboarding-heading">How much do you earn?</h1>
-                <p className="onboarding-subheading">
-                  Use your usual monthly take-home salary. This forms the baseline for your entire 50/30/20 money plan. You can adjust this anytime later.
-                </p>
-              </div>
-
-              {/* Smart Recommendation Card */}
-              <div className="smart-recommendation-card">
-                <div className="smart-rec-top">
-                  <div className="smart-rec-icon">
-                    <Lightbulb size={20} />
-                  </div>
-                  <div>
-                    <div className="smart-rec-title">Smart Recommendation</div>
-                    <div className="smart-rec-desc">
-                      Entering your regular take-home salary works best. It gives you realistic daily spending limits and ensures your fixed expenses stay balanced.
-                    </div>
-                  </div>
-                </div>
-
-                <div className="daily-allowance-banner">
-                  <div className="daily-allowance-left">
-                    <div className="daily-icon-box">
-                      <TrendingUp size={18} />
-                    </div>
-                    <div>
-                      <div className="daily-label">Estimated Daily Spending Baseline</div>
-                      <div className="daily-value">₹ {formatNumber(dailyAllowance)} / day</div>
-                    </div>
-                  </div>
-
-                  {/* Sparkline Visual */}
-                  <svg width="68" height="28" viewBox="0 0 68 28" fill="none">
-                    <path d="M2 24 L28 16 L46 19 L66 4" stroke="#2563eb" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    <circle cx="66" cy="4" r="3.5" fill="#2563eb" />
-                  </svg>
-                </div>
-
-                {/* Annualized Projection */}
-                <div className="annual-projection-row">
-                  <span className="annual-label"><Calendar size={13} /> Annualized Take-Home:</span>
-                  <span className="annual-value">₹ {formatNumber(annualIncome)} / year</span>
-                </div>
-              </div>
-
-              <div className="trust-indicator-row" style={{ marginTop: 'auto' }}>
-                <span className="trust-item"><CheckCircle size={14} color="#10b981" /> 100% Private</span>
-                <span className="trust-item"><CheckCircle size={14} color="#10b981" /> Stored on your device</span>
-                <span className="trust-item"><CheckCircle size={14} color="#10b981" /> Zero Bank Login Needed</span>
-              </div>
-            </div>
-
-            {/* Right Column: Interactive Controls */}
-            <div className="onboarding-input-col">
-              {/* Income Display Card */}
-              <div className="income-display-card">
-                <div className="income-tag-badge">
-                  <Wallet size={13} />
-                  <span>PRIMARY TAKE-HOME PAY</span>
-                </div>
-
-                <div className="income-amount-input-row">
-                  <span className="income-currency-symbol">₹</span>
-                  <input
-                    id="income-input"
-                    type="text"
-                    className="income-number-input"
-                    value={formatNumber(income)}
-                    onChange={handleIncomeChange}
-                    inputMode="numeric"
-                  />
-                </div>
-
-                {/* Quick Adjustment Chips */}
-                <div className="income-quick-chips">
-                  <button 
-                    type="button" 
-                    className="btn-quick-chip"
-                    onClick={() => adjustIncome(-5000)}
-                  >
-                    − 5k
-                  </button>
-                  <button 
-                    type="button" 
-                    className="btn-quick-chip"
-                    onClick={() => adjustIncome(5000)}
-                  >
-                    + 5k
-                  </button>
-                  <button 
-                    type="button" 
-                    className="btn-quick-chip"
-                    onClick={() => setIncome(50000)}
-                  >
-                    ₹50k
-                  </button>
-                  <button 
-                    type="button" 
-                    className="btn-quick-chip"
-                    onClick={() => setIncome(75000)}
-                  >
-                    ₹75k
-                  </button>
-                </div>
-              </div>
-
-              {/* Pay Frequency */}
-              <div className="frequency-section">
-                <span className="frequency-label">PAY FREQUENCY</span>
-                <div className="frequency-segmented-control">
-                  {['Monthly', 'Bi-weekly', 'Weekly'].map((freq) => (
-                    <button
-                      key={freq}
-                      type="button"
-                      className={`freq-btn ${payFrequency === freq ? 'active' : ''}`}
-                      onClick={() => setPayFrequency(freq)}
-                    >
-                      {freq}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Continue CTA */}
-              <button
-                id="btn-income-continue"
-                type="button"
-                className="onboarding-action-cta"
-                onClick={handleNext}
-              >
-                <span>Continue to Fixed Expenses</span>
-                <ArrowRight size={18} strokeWidth={2.4} />
-              </button>
-
-              <div className="onboarding-privacy-footer">
-                100% private. Your data stays securely stored on your device.
-              </div>
-            </div>
-
+          <div className="onboarding-actions">
+            <Button variant="secondary" onClick={onBack}>
+              Back
+            </Button>
+            <Button id="btn-income-continue" type="submit" variant="primary">
+              <span>Continue</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Button>
           </div>
-        </div>
+        </form>
       </main>
     </div>
   );
